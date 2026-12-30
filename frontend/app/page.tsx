@@ -91,27 +91,27 @@ export default async function HomePage() {
           fill
           priority
           sizes="100vw"
-          className="object-cover object-[50%_22%]"
+          className="object-cover object-[72%_20%] sm:object-[50%_22%]"
         />
 
-        <div className="relative z-10 w-full px-5 py-12 sm:px-12 sm:py-16 lg:px-20">
-          <div className="max-w-md text-left">
-            <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.25em] text-black sm:text-xs sm:tracking-[0.35em]">
+        <div className="relative z-10 w-full px-4 py-8 sm:px-12 sm:py-16 lg:px-20">
+          <div className="max-w-[58%] text-left sm:max-w-md">
+            <p className="font-sans text-[9px] font-semibold uppercase tracking-[0.16em] text-black sm:text-xs sm:tracking-[0.35em]">
               {settings?.tagline || 'Timeless Handcrafted Fashion'}
             </p>
-            <h1 className="mt-3 font-serif text-4xl font-semibold italic leading-[1.06] tracking-tight text-black sm:mt-4 sm:text-6xl lg:text-7xl">
+            <h1 className="mt-2 font-serif text-[26px] font-semibold italic leading-[1.08] tracking-tight text-black sm:mt-4 sm:text-6xl lg:text-7xl">
               {settings?.heroTitle || 'The Heritage Edit 2026'}
             </h1>
-            <p className="mt-4 font-sans text-sm font-medium leading-relaxed text-charcoal sm:mt-5 sm:text-base">
+            <p className="mt-2.5 font-sans text-xs font-medium leading-relaxed text-charcoal sm:mt-5 sm:text-base">
               {settings?.heroSubtitle ||
                 'Handloom sarees and contemporary silhouettes crafted for effortless grace.'}
             </p>
-            <div className="mt-7 sm:mt-9">
+            <div className="mt-4 sm:mt-9">
               <Link
                 href="/collections"
-                className="inline-flex min-h-[46px] items-center justify-center gap-2.5 rounded-lg bg-espresso px-7 py-3 text-xs font-medium uppercase tracking-[0.14em] text-ivory shadow-sm transition-colors hover:bg-charcoal sm:text-sm"
+                className="inline-flex min-h-[38px] items-center justify-center gap-2 rounded-lg bg-espresso px-4 py-2 text-[10px] font-medium uppercase tracking-[0.12em] text-ivory shadow-sm transition-colors hover:bg-charcoal sm:min-h-[46px] sm:gap-2.5 sm:px-7 sm:py-3 sm:text-sm sm:tracking-[0.14em]"
               >
-                Explore the Collection <ArrowRight className="h-4 w-4" />
+                Explore the Collection <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </Link>
             </div>
           </div>
