@@ -1,0 +1,21 @@
+{
+  "name": "boutique-ecommerce",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Complete Boutique E-Commerce Management System (Next.js + Express + PostgreSQL/Prisma)",
+  "workspaces": [
+    "shared",
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev:backend": "npm --workspace=backend run dev",
+    "dev:frontend": "npm --workspace=frontend run dev",
+    "build:backend": "npm --workspace=backend run build",
+    "build:frontend": "npm --workspace=frontend run build",
+    "test:backend": "npm --workspace=backend test",
+    "prisma:generate": "npm --workspace=backend run prisma:generate",
+    "prisma:migrate": "npm --workspace=backend run prisma:migrate",
+    "prisma:seed": "npm --workspace=backend run prisma:seed"
+  }
+}
