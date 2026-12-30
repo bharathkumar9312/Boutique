@@ -118,13 +118,13 @@ export default async function AboutPage() {
 
   return (
     <div>
-      {/* Full-Size Top Banner Image (No text overlay, no top/bottom crop) */}
+      {/* Full-Width Responsive Top Banner Image (No side gaps, no top/bottom crop) */}
       <section className="w-full overflow-hidden border-b border-sand bg-alabaster">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={aboutBannerUrl}
           alt="Boutique studio banner"
-          className="mx-auto block max-h-[260px] w-full object-contain sm:max-h-[420px] md:max-h-[500px] lg:max-h-[560px]"
+          className="block h-auto w-full"
         />
       </section>
 

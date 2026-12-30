@@ -67,13 +67,13 @@ export default async function CategoryPage({
 
   return (
     <div>
-      {/* Full-Size Category Banner Image (No text overlay, no top/bottom crop) */}
+      {/* Full-Width Responsive Category Banner Image (No side gaps, no top/bottom crop) */}
       <section className="w-full overflow-hidden border-b border-sand bg-alabaster">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={bannerUrl}
           alt={category.name}
-          className="mx-auto block max-h-[260px] w-full object-contain sm:max-h-[420px] md:max-h-[500px] lg:max-h-[560px]"
+          className="block h-auto w-full"
         />
       </section>
 
