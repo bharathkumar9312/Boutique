@@ -5,6 +5,7 @@ import { safeServerFetch } from '@/lib/api';
 import { ProductCard } from '@/components/storefront/ProductCard';
 import { ShopFilters } from '@/components/storefront/ShopFilters';
 import { CategoryCarousel } from '@/components/storefront/CategoryCarousel';
+import { SectionHeading } from '@/components/ui/SectionHeading';
 import type { Category, Product } from '@/types';
 import type { PaginationMeta } from '@boutique/shared';
 
@@ -80,12 +81,12 @@ export default async function CategoryPage({
       </section>
 
       <div className="container-boutique py-12">
-        <div className="mb-8 border-b border-sand pb-6">
-          <p className="text-xs uppercase tracking-[0.2em] text-gold-dark">Category</p>
-          <h1 className="mt-1 font-serif text-4xl font-medium text-espresso">{category.name}</h1>
-          {category.description && (
-            <p className="mt-2 max-w-2xl text-sm text-stone">{category.description}</p>
-          )}
+        <div className="mb-8 pb-2">
+          <SectionHeading
+            eyebrow="Category"
+            title={category.name}
+            subtitle={category.description || undefined}
+          />
         </div>
         <div className="grid gap-8 lg:grid-cols-4">
           <aside className="lg:col-span-1">
