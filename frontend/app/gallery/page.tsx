@@ -36,10 +36,12 @@ export default async function GalleryPage() {
               <Link
                 key={p.id}
                 href={`/products/${p.slug}`}
-                className="group relative aspect-[3/4] overflow-hidden rounded-xl border border-sand bg-alabaster"
+                className={`group relative aspect-[3/4] overflow-hidden rounded-xl border bg-alabaster ${
+                  isMostSelling ? 'border-orange-400 ring-1 ring-orange-300/60' : 'border-sand'
+                }`}
               >
                 {isMostSelling && (
-                  <span className="absolute left-3 top-3 z-10 rounded-md bg-espresso/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-ivory shadow-sm">
+                  <span className="absolute left-3 top-3 z-10 rounded-md bg-orange-600 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-white shadow-sm">
                     Trending
                   </span>
                 )}
