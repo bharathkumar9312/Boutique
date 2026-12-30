@@ -32,7 +32,7 @@ export function ProductCard({ product }: { product: Product }) {
         />
       </div>
       <Link href={`/products/${product.slug}`} className="block">
-        <div className="relative aspect-[4/5] w-full overflow-hidden bg-alabaster sm:aspect-[3/4]">
+        <div className="glass-shine relative aspect-[4/5] w-full overflow-hidden bg-alabaster sm:aspect-[3/4]">
           {primaryImage ? (
             <Image
               src={primaryImage.url}

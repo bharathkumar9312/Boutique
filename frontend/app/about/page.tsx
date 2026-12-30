@@ -183,7 +183,7 @@ export default async function AboutPage() {
                     href={`/categories/${cat.slug}`}
                     className="group overflow-hidden rounded-xl border border-sand bg-white"
                   >
-                    <div className="relative aspect-[3/4] w-full overflow-hidden bg-alabaster">
+                    <div className="glass-shine relative aspect-[3/4] w-full overflow-hidden bg-alabaster">
                       <Image
                         src={imgUrl}
                         alt={cat.name}

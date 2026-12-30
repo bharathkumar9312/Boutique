@@ -109,7 +109,7 @@ export default async function HomePage() {
             <div className="mt-4 sm:mt-9">
               <Link
                 href="/collections"
-                className="inline-flex min-h-[32px] items-center justify-center gap-1.5 rounded-lg bg-espresso px-3.5 py-1.5 text-[9px] font-medium uppercase tracking-[0.08em] text-ivory shadow-sm transition-colors hover:bg-charcoal sm:min-h-[46px] sm:gap-2.5 sm:px-7 sm:py-3 sm:text-sm sm:tracking-[0.14em]"
+                className="glass-shine inline-flex min-h-[32px] items-center justify-center gap-1.5 rounded-lg bg-espresso px-3.5 py-1.5 text-[9px] font-medium uppercase tracking-[0.08em] text-ivory shadow-sm transition-colors hover:bg-charcoal sm:min-h-[46px] sm:gap-2.5 sm:px-7 sm:py-3 sm:text-sm sm:tracking-[0.14em]"
               >
                 Explore the Collection <ArrowRight className="h-3 w-3 sm:h-4 sm:w-4" />
               </Link>
@@ -143,7 +143,7 @@ export default async function HomePage() {
                   href={`/categories/${cat.slug}`}
                   className="group overflow-hidden rounded-xl border border-sand bg-white transition-all hover:border-espresso hover:shadow-md"
                 >
-                  <div className="relative aspect-[3/4] w-full overflow-hidden bg-alabaster">
+                  <div className="glass-shine relative aspect-[3/4] w-full overflow-hidden bg-alabaster">
                     <Image
                       src={catImg}
                       alt={cat.name}
