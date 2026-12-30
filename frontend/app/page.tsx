@@ -91,15 +91,15 @@ export default async function HomePage() {
           fill
           priority
           sizes="100vw"
-          className="object-cover object-[72%_20%] sm:object-[50%_22%]"
+          className="object-cover object-[72%_top] sm:object-top"
         />
 
-        <div className="relative z-10 w-full px-4 py-8 sm:px-12 sm:py-16 lg:px-20">
-          <div className="max-w-[58%] text-left sm:max-w-md">
-            <p className="font-sans text-[9px] font-semibold uppercase tracking-[0.16em] text-black sm:text-xs sm:tracking-[0.35em]">
+        <div className="relative z-10 w-full px-4 py-8 sm:px-10 sm:py-16 lg:px-20">
+          <div className="max-w-[56%] text-left sm:max-w-[48%] lg:max-w-[45%]">
+            <p className="font-sans text-[9px] font-semibold uppercase tracking-[0.16em] text-black sm:text-xs sm:tracking-[0.3em]">
               {settings?.tagline || 'Timeless Handcrafted Fashion'}
             </p>
-            <h1 className="mt-2 font-serif text-[26px] font-semibold italic leading-[1.08] tracking-tight text-black sm:mt-4 sm:text-6xl lg:text-7xl">
+            <h1 className="mt-2 font-serif text-[26px] font-semibold italic leading-[1.08] tracking-tight text-black sm:mt-4 sm:text-4xl md:text-5xl lg:text-[54px]">
               {settings?.heroTitle || 'The Heritage Edit 2026'}
             </h1>
             <p className="mt-2.5 font-sans text-xs font-medium leading-relaxed text-charcoal sm:mt-5 sm:text-base">
