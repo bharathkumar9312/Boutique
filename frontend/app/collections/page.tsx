@@ -4,6 +4,7 @@ import { ArrowRight } from 'lucide-react';
 import { safeServerFetch } from '@/lib/api';
 import { ProductCard } from '@/components/storefront/ProductCard';
 import { ShopFilters } from '@/components/storefront/ShopFilters';
+import { SectionHeading } from '@/components/ui/SectionHeading';
 import { buttonClassName } from '@/components/ui/Button';
 import type { Category, Collection, Product } from '@/types';
 import type { PaginationMeta } from '@boutique/shared';
@@ -45,11 +46,13 @@ export default async function CollectionsPage({
 
   return (
     <div className="container-boutique py-12">
-      <div className="border-b border-sand pb-6">
-        <h1 className="font-serif text-4xl font-medium text-espresso">Collections</h1>
-        <p className="mt-2 text-sm text-stone">
-          Browse our seasonal collections and explore all {meta.total} available boutique pieces.
-        </p>
+      <div className="pb-4">
+        <SectionHeading
+          eyebrow="Seasonal Edits"
+          title="Our"
+          accent="Collections"
+          subtitle={`Browse our seasonal collections and explore all ${meta.total} available boutique pieces.`}
+        />
       </div>
 
       {collections.length > 0 && (

@@ -19,7 +19,7 @@ export function BrandLogo({ brandName, logoUrl, hideNameOnMobile = false }: Bran
           className="h-11 w-11 shrink-0 rounded-full object-cover sm:h-14 sm:w-14"
         />
         <span
-          className={`truncate font-serif text-base font-medium tracking-wide text-espresso sm:text-2xl ${nameVisibilityClass}`}
+          className={`truncate font-serif text-base font-bold tracking-wide text-espresso sm:text-2xl ${nameVisibilityClass}`}
         >
           {brandName}
         </span>
@@ -47,7 +47,7 @@ export function BrandLogo({ brandName, logoUrl, hideNameOnMobile = false }: Bran
         <circle cx="18" cy="18" r="2.25" fill="#9A7B4F" />
       </svg>
       <span
-        className={`font-serif text-xl font-medium tracking-wide text-espresso sm:text-2xl ${nameVisibilityClass}`}
+        className={`font-serif text-xl font-bold tracking-wide text-espresso sm:text-2xl ${nameVisibilityClass}`}
       >
         {brandName}
       </span>

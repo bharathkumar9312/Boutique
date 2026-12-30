@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import { safeServerFetch } from '@/lib/api';
+import { SectionHeading } from '@/components/ui/SectionHeading';
 import type { Product } from '@/types';
 
 export const metadata: Metadata = {
@@ -15,12 +16,13 @@ export default async function GalleryPage() {
 
   return (
     <div className="container-boutique py-12">
-      <div className="border-b border-sand pb-6">
-        <p className="text-xs uppercase tracking-[0.2em] text-gold-dark">Lookbook</p>
-        <h1 className="mt-1 font-serif text-4xl font-medium text-espresso">Boutique Gallery</h1>
-        <p className="mt-2 text-sm text-stone">
-          Click any piece to view full details, sizes, and availability.
-        </p>
+      <div className="pb-4">
+        <SectionHeading
+          eyebrow="Lookbook"
+          title="Boutique"
+          accent="Gallery"
+          subtitle="Click any piece to view full details, sizes, and availability."
+        />
       </div>
 
       {products.length > 0 ? (

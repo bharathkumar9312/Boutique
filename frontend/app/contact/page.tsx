@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Instagram, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { safeServerFetch } from '@/lib/api';
 import { buildWhatsAppUrl } from '@/lib/format';
+import { SectionHeading } from '@/components/ui/SectionHeading';
 import { buttonClassName } from '@/components/ui/Button';
 import type { WebsiteSettings } from '@/types';
 
@@ -22,8 +23,11 @@ export default async function ContactPage() {
   return (
     <div className="container-boutique py-14">
       <div className="mx-auto max-w-3xl border border-sand bg-white p-8 sm:p-12">
-        <p className="text-xs uppercase tracking-[0.2em] text-gold-dark">Get in Touch</p>
-        <h1 className="mt-2 font-serif text-4xl font-medium text-espresso">Contact Us</h1>
+        <SectionHeading
+          eyebrow="Get in Touch"
+          title="Contact"
+          accent="Us"
+        />
 
         <div className="mt-8 grid gap-6 sm:grid-cols-2">
           <div className="space-y-4 text-sm text-charcoal">

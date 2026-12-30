@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { safeServerFetch } from '@/lib/api';
 import { ProductCard } from '@/components/storefront/ProductCard';
+import { SectionHeading } from '@/components/ui/SectionHeading';
 import { buttonClassName } from '@/components/ui/Button';
 import type { Product } from '@/types';
 
@@ -19,14 +20,13 @@ export default async function NewArrivalsPage() {
 
   return (
     <div className="container-boutique py-12">
-      <div className="border-b border-sand pb-6">
-        <p className="text-xs uppercase tracking-[0.2em] text-gold-dark">Just In</p>
-        <h1 className="mt-1 font-serif text-4xl font-medium text-espresso">
-          New Arrivals
-        </h1>
-        <p className="mt-2 text-sm text-stone">
-          Freshly curated pieces added to our boutique collection.
-        </p>
+      <div className="pb-4">
+        <SectionHeading
+          eyebrow="Just In"
+          title="New"
+          accent="Arrivals"
+          subtitle="Freshly curated pieces added to our boutique collection."
+        />
       </div>
 
       {products.length > 0 ? (

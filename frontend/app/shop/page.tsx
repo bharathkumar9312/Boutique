@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { safeServerFetch } from '@/lib/api';
 import { ProductCard } from '@/components/storefront/ProductCard';
 import { ShopFilters } from '@/components/storefront/ShopFilters';
+import { SectionHeading } from '@/components/ui/SectionHeading';
 import { buttonClassName } from '@/components/ui/Button';
 import type { Category, Product } from '@/types';
 import type { PaginationMeta } from '@boutique/shared';
@@ -41,12 +42,13 @@ export default async function ShopPage({
 
   return (
     <div className="container-boutique py-12">
-      <div className="border-b border-sand pb-6">
-        <p className="text-xs uppercase tracking-[0.2em] text-gold-dark">Boutique Catalog</p>
-        <h1 className="mt-1 font-serif text-4xl font-medium text-espresso">Shop All</h1>
-        <p className="mt-2 text-sm text-stone">
-          Showing {products.length} of {meta.total} curated pieces
-        </p>
+      <div className="pb-4">
+        <SectionHeading
+          eyebrow="Boutique Catalog"
+          title="Shop"
+          accent="All"
+          subtitle={`Showing ${products.length} of ${meta.total} curated pieces`}
+        />
       </div>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-4">

@@ -65,7 +65,7 @@ export function Header({ categories, settings }: HeaderProps) {
           />
         </Link>
 
-        <nav className="hidden items-center gap-7 text-xs font-medium uppercase tracking-[0.15em] text-charcoal lg:flex">
+        <nav className="hidden items-center gap-7 text-xs font-bold uppercase tracking-[0.15em] text-espresso lg:flex">
           <Link href="/" className="transition-colors hover:text-gold">
             Home
           </Link>
@@ -79,7 +79,7 @@ export function Header({ categories, settings }: HeaderProps) {
             <button
               type="button"
               onClick={() => setCollectionsOpen(!collectionsOpen)}
-              className="inline-flex items-center gap-1 py-2 uppercase transition-colors hover:text-gold"
+              className="inline-flex items-center gap-1 py-2 font-bold uppercase transition-colors hover:text-gold"
             >
               <span>Collections</span>
               <ChevronDown className="h-3.5 w-3.5" />
@@ -139,7 +139,7 @@ export function Header({ categories, settings }: HeaderProps) {
           <Link
             href={user ? (user.role === 'CUSTOMER' ? '/account/orders' : '/admin/dashboard') : '/login'}
             aria-label={user ? 'My account' : 'Sign in'}
-            className="flex items-center gap-1.5 p-1.5 text-xs font-medium uppercase tracking-wider text-espresso transition-colors hover:text-gold"
+            className="flex items-center gap-1.5 p-1.5 text-xs font-bold uppercase tracking-wider text-espresso transition-colors hover:text-gold"
           >
             <User className="h-5 w-5" />
             <span className="hidden sm:inline">
@@ -183,7 +183,7 @@ export function Header({ categories, settings }: HeaderProps) {
 
       {mobileOpen && (
         <div className="border-t border-sand bg-ivory px-4 py-5 lg:hidden">
-          <nav className="flex flex-col space-y-3 text-sm font-medium uppercase tracking-wider text-charcoal">
+          <nav className="flex flex-col space-y-3 text-sm font-bold uppercase tracking-wider text-espresso">
             <Link href="/" onClick={() => setMobileOpen(false)}>
               Home
             </Link>
