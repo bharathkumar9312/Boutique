@@ -3,6 +3,11 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --font-cormorant: 'Cormorant Garamond';
+    --font-jakarta: 'Plus Jakarta Sans';
+  }
+
   html,
   body {
     scroll-behavior: smooth;
