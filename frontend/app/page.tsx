@@ -109,9 +109,9 @@ export default async function HomePage() {
             <div className="mt-4 sm:mt-9">
               <Link
                 href="/collections"
-                className="inline-flex min-h-[38px] items-center justify-center gap-2 rounded-lg bg-espresso px-4 py-2 text-[10px] font-medium uppercase tracking-[0.12em] text-ivory shadow-sm transition-colors hover:bg-charcoal sm:min-h-[46px] sm:gap-2.5 sm:px-7 sm:py-3 sm:text-sm sm:tracking-[0.14em]"
+                className="inline-flex min-h-[32px] items-center justify-center gap-1.5 rounded-lg bg-espresso px-3.5 py-1.5 text-[9px] font-medium uppercase tracking-[0.08em] text-ivory shadow-sm transition-colors hover:bg-charcoal sm:min-h-[46px] sm:gap-2.5 sm:px-7 sm:py-3 sm:text-sm sm:tracking-[0.14em]"
               >
-                Explore the Collection <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                Explore the Collection <ArrowRight className="h-3 w-3 sm:h-4 sm:w-4" />
               </Link>
             </div>
           </div>
