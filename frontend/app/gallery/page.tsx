@@ -13,6 +13,7 @@ export const metadata: Metadata = {
 export default async function GalleryPage() {
   const res = await safeServerFetch<{ data: Product[] }>('/products?limit=24&sort=newest', 60);
   const products = res?.data ?? [];
+  const maxSoldCount = products.reduce((max, item) => Math.max(max, item.soldCount ?? 0), 0);
 
   return (
     <div className="container-boutique py-12">
@@ -30,12 +31,18 @@ export default async function GalleryPage() {
           {products.map((p) => {
             const img = p.images?.[0];
             if (!img) return null;
+            const isMostSelling = maxSoldCount > 0 && (p.soldCount ?? 0) === maxSoldCount;
             return (
               <Link
                 key={p.id}
                 href={`/products/${p.slug}`}
                 className="group relative aspect-[3/4] overflow-hidden rounded-xl border border-sand bg-alabaster"
               >
+                {isMostSelling && (
+                  <span className="absolute left-3 top-3 z-10 rounded-md bg-espresso/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-ivory shadow-sm">
+                    Trending
+                  </span>
+                )}
                 <Image
                   src={img.url}
                   alt={img.altText || p.name}
