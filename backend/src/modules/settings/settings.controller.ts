@@ -23,3 +23,11 @@ export async function updateBanners(req: Request, res: Response) {
   const data = await settingsService.updateWebsiteSettings(payload);
   res.json({ success: true, data, message: 'Banners updated successfully' });
 }
+
+export async function updateEmail(req: Request, res: Response) {
+  const data = await settingsService.updateWebsiteSettings({
+    smtpUser: req.body.smtpUser,
+    smtpAppPassword: req.body.smtpAppPassword,
+  });
+  res.json({ success: true, data, message: 'Email settings updated successfully' });
+}

@@ -20,7 +20,7 @@ export function ProductDetailClient({
   whatsappNumber: string;
 }) {
   const router = useRouter();
-  const { user, accessToken, refreshCart } = useAuth();
+  const { user, accessToken, cart, refreshCart } = useAuth();
   const { showError, showSuccess } = useToast();
 
   const images = product.images ?? [];
@@ -60,14 +60,6 @@ export function ProductDetailClient({
   const handleBagAction = async (redirectToCheckout: boolean) => {
     setFeedback(null);
 
-    if (!user) {
-      const intended = `/products/${product.slug}`;
-      router.push(
-        `/login?redirect=${encodeURIComponent(intended)}&reason=auth_required`
-      );
-      return;
-    }
-
     if (!selectedVariant) {
       const msg = 'Please select an available size and color.';
       setFeedback({ type: 'error', text: msg });
@@ -82,8 +74,34 @@ export function ProductDetailClient({
       return;
     }
 
+    const buyNowUrl = `/checkout?mode=buy_now&slug=${encodeURIComponent(product.slug)}&productId=${encodeURIComponent(product.id)}&variantId=${encodeURIComponent(selectedVariant.id)}&quantity=${quantity}`;
+
+    if (!user) {
+      const intended = redirectToCheckout ? buyNowUrl : `/products/${product.slug}`;
+      router.push(
+        `/login?redirect=${encodeURIComponent(intended)}&reason=auth_required`
+      );
+      return;
+    }
+
+    if (redirectToCheckout) {
+      router.push(buyNowUrl);
+      return;
+    }
+
     setLoading(true);
     try {
+      const existingInCart = cart?.items.find(
+        (item) => item.variantId === selectedVariant.id
+      );
+
+      if (existingInCart && existingInCart.quantity + quantity > selectedVariant.stock) {
+        const msg = `You already have ${existingInCart.quantity} unit(s) in your bag (only ${selectedVariant.stock} in stock).`;
+        setFeedback({ type: 'error', text: msg });
+        showError(msg);
+        return;
+      }
+
       await apiFetch('/cart/items', {
         method: 'POST',
         accessToken: accessToken ?? undefined,
@@ -94,12 +112,8 @@ export function ProductDetailClient({
         }),
       });
       await refreshCart();
-      if (redirectToCheckout) {
-        router.push('/checkout');
-      } else {
-        setFeedback({ type: 'success', text: 'Added to your shopping bag.' });
-        showSuccess('Added to your shopping bag.');
-      }
+      setFeedback({ type: 'success', text: 'Added to your shopping bag.' });
+      showSuccess('Added to your shopping bag.');
     } catch (err) {
       const msg = err instanceof ApiClientError ? err.message : 'Unable to add to bag.';
       setFeedback({ type: 'error', text: msg });
@@ -146,7 +160,7 @@ export function ProductDetailClient({
                   alt={img.altText || `${product.name} view ${idx + 1}`}
                   fill
                   sizes="96px"
-                  className="object-cover"
+                  className="object-cover object-top"
                 />
               </button>
             ))}
@@ -161,7 +175,7 @@ export function ProductDetailClient({
               fill
               priority
               sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-cover"
+              className="object-cover object-top"
             />
           ) : (
             <div className="flex h-full items-center justify-center text-sm text-stone">
@@ -370,20 +384,6 @@ export function ProductDetailClient({
             For customisation
           </a>
         </div>
-
-        <a
-          href={whatsappUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={buttonClassName({
-            variant: 'outline',
-            size: 'md',
-            className: 'mt-4 w-full border-sand text-xs uppercase tracking-wider',
-          })}
-        >
-          <MessageCircle className="h-4 w-4 text-emerald-700" />
-          Enquire on WhatsApp
-        </a>
       </div>
     </div>
   );

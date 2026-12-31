@@ -7,6 +7,8 @@ import { AppError } from '@/utils/AppError';
 import { generateOrderNumber, generateTrackingCode } from '@/utils/codes';
 import { buildPaginationMeta, parsePagination } from '@/utils/pagination';
 import { calculateDeliveryCharge, getDeliverySettings } from '@/modules/delivery/delivery.service';
+import { getWebsiteSettingsRaw } from '@/modules/settings/settings.service';
+import { sendOrderConfirmationEmail } from '@/utils/mailer';
 
 export function verifyRazorpaySignature(
   razorpayOrderId: string,
@@ -49,37 +51,72 @@ function getEffectiveUnitPrice(price: unknown, offerPrice: unknown): number {
   return offer != null && offer < reg ? offer : reg;
 }
 
-export async function initCheckoutPayment(userId: string, requestedProvider?: 'DEMO' | 'RAZORPAY') {
+export interface DirectBuyItemInput {
+  productId: string;
+  variantId: string;
+  quantity: number;
+}
+
+export async function initCheckoutPayment(
+  userId: string,
+  requestedProvider?: 'DEMO' | 'RAZORPAY',
+  directItem?: DirectBuyItemInput
+) {
   const provider = requestedProvider ?? env.PAYMENT_MODE;
 
-  const cart = await prisma.cart.findUnique({
-    where: { userId },
-    include: {
-      items: {
-        include: {
-          product: true,
-          variant: true,
-        },
-      },
-    },
-  });
-
-  if (!cart || cart.items.length === 0) {
-    throw new AppError('Your shopping bag is empty', 400);
-  }
-
   let subtotal = 0;
-  for (const item of cart.items) {
-    if (!item.product.isActive || item.product.isArchived || !item.variant.isActive) {
-      throw new AppError(`${item.product.name} is no longer available`, 400);
+
+  if (directItem) {
+    const variant = await prisma.productVariant.findFirst({
+      where: {
+        id: directItem.variantId,
+        productId: directItem.productId,
+        isActive: true,
+        product: { isActive: true, isArchived: false },
+      },
+      include: { product: true },
+    });
+    if (!variant) {
+      throw new AppError('Selected product variant is no longer available', 400);
     }
-    if (item.variant.stock < item.quantity) {
+    if (variant.stock < directItem.quantity) {
       throw new AppError(
-        `Insufficient stock for ${item.product.name} (${item.variant.size} / ${item.variant.color})`,
+        `Insufficient stock for ${variant.product.name} (${variant.size} / ${variant.color})`,
         400
       );
     }
-    subtotal += getEffectiveUnitPrice(item.product.price, item.product.offerPrice) * item.quantity;
+    subtotal =
+      getEffectiveUnitPrice(variant.product.price, variant.product.offerPrice) *
+      directItem.quantity;
+  } else {
+    const cart = await prisma.cart.findUnique({
+      where: { userId },
+      include: {
+        items: {
+          include: {
+            product: true,
+            variant: true,
+          },
+        },
+      },
+    });
+
+    if (!cart || cart.items.length === 0) {
+      throw new AppError('Your shopping bag is empty', 400);
+    }
+
+    for (const item of cart.items) {
+      if (!item.product.isActive || item.product.isArchived || !item.variant.isActive) {
+        throw new AppError(`${item.product.name} is no longer available`, 400);
+      }
+      if (item.variant.stock < item.quantity) {
+        throw new AppError(
+          `Insufficient stock for ${item.product.name} (${item.variant.size} / ${item.variant.color})`,
+          400
+        );
+      }
+      subtotal += getEffectiveUnitPrice(item.product.price, item.product.offerPrice) * item.quantity;
+    }
   }
 
   const deliverySettings = await getDeliverySettings();
@@ -180,25 +217,76 @@ async function finalizePaidOrderInTransaction(params: {
   addressSnapshot: Record<string, unknown>;
   razorpayPaymentId?: string;
   razorpaySignature?: string;
+  directItem?: DirectBuyItemInput;
 }) {
-  const { tx, userId } = params;
+  const { tx, userId, directItem } = params;
 
-  const cart = await tx.cart.findUnique({
-    where: { userId },
-    include: {
-      items: {
-        include: {
-          product: {
-            include: { images: { orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }], take: 1 } },
-          },
-          variant: true,
+  let cartIdToClear: string | null = null;
+  let itemsToOrder: Array<{
+    productId: string;
+    variantId: string;
+    quantity: number;
+    product: {
+      name: string;
+      sku: string;
+      price: unknown;
+      offerPrice: unknown;
+      images: Array<{ url: string }>;
+    };
+    variant: {
+      variantSku: string | null;
+      size: string;
+      color: string;
+      stock: number;
+    };
+  }> = [];
+
+  if (directItem) {
+    const variant = await tx.productVariant.findFirst({
+      where: {
+        id: directItem.variantId,
+        productId: directItem.productId,
+        isActive: true,
+        product: { isActive: true, isArchived: false },
+      },
+      include: {
+        product: {
+          include: { images: { orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }], take: 1 } },
         },
       },
-    },
-  });
+    });
+    if (!variant) {
+      throw new AppError('Selected product variant is no longer available', 400);
+    }
+    itemsToOrder = [
+      {
+        productId: directItem.productId,
+        variantId: directItem.variantId,
+        quantity: directItem.quantity,
+        product: variant.product,
+        variant,
+      },
+    ];
+  } else {
+    const cart = await tx.cart.findUnique({
+      where: { userId },
+      include: {
+        items: {
+          include: {
+            product: {
+              include: { images: { orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }], take: 1 } },
+            },
+            variant: true,
+          },
+        },
+      },
+    });
 
-  if (!cart || cart.items.length === 0) {
-    throw new AppError('Cart is empty, cannot create order', 400);
+    if (!cart || cart.items.length === 0) {
+      throw new AppError('Cart is empty, cannot create order', 400);
+    }
+    cartIdToClear = cart.id;
+    itemsToOrder = cart.items;
   }
 
   let subtotal = 0;
@@ -216,7 +304,7 @@ async function finalizePaidOrderInTransaction(params: {
     lineTotal: number;
   }> = [];
 
-  for (const item of cart.items) {
+  for (const item of itemsToOrder) {
     // Atomic conditional stock deduction to prevent overselling under concurrency
     const updated = await tx.productVariant.updateMany({
       where: {
@@ -327,9 +415,59 @@ async function finalizePaidOrderInTransaction(params: {
     },
   });
 
-  await tx.cartItem.deleteMany({ where: { cartId: cart.id } });
+  if (cartIdToClear) {
+    await tx.cartItem.deleteMany({ where: { cartId: cartIdToClear } });
+  }
 
   return order;
+}
+
+async function dispatchOrderConfirmationEmail(order: {
+  orderNumber: string;
+  trackingCode: string;
+  customerName: string;
+  customerEmail: string;
+  subtotal: unknown;
+  deliveryCharge: unknown;
+  totalAmount: unknown;
+  items: Array<{
+    productName: string;
+    size: string;
+    color: string;
+    quantity: number;
+    unitPrice: unknown;
+    lineTotal: unknown;
+  }>;
+}) {
+  try {
+    const settings = await getWebsiteSettingsRaw();
+    if (!settings.smtpUser || !settings.smtpAppPassword) return;
+
+    await sendOrderConfirmationEmail({
+      smtpUser: settings.smtpUser,
+      smtpAppPassword: settings.smtpAppPassword,
+      toEmail: order.customerEmail,
+      customerName: order.customerName,
+      brandName: settings.brandName,
+      logoUrl: settings.logoUrl,
+      appUrl: env.APP_URL,
+      orderNumber: order.orderNumber,
+      trackingCode: order.trackingCode,
+      subtotal: Number(order.subtotal),
+      deliveryCharge: Number(order.deliveryCharge),
+      totalAmount: Number(order.totalAmount),
+      items: order.items.map((item) => ({
+        productName: item.productName,
+        size: item.size,
+        color: item.color,
+        quantity: item.quantity,
+        unitPrice: Number(item.unitPrice),
+        lineTotal: Number(item.lineTotal),
+      })),
+    });
+  } catch (err) {
+    console.error('Failed to send order confirmation email:', err);
+  }
 }
 
 export async function completeDemoPayment(
@@ -342,6 +480,7 @@ export async function completeDemoPayment(
     customerPhone: string;
     addressId?: string;
     shippingAddress?: Record<string, unknown>;
+    directItem?: DirectBuyItemInput;
   }
 ) {
   const payment = await prisma.payment.findUnique({ where: { id: input.paymentId } });
@@ -375,8 +514,11 @@ export async function completeDemoPayment(
       customerEmail: input.customerEmail,
       customerPhone: input.customerPhone,
       addressSnapshot,
+      directItem: input.directItem,
     })
   );
+
+  void dispatchOrderConfirmationEmail(order);
 
   return { status: 'DEMO_SUCCESS' as const, order };
 }
@@ -393,6 +535,7 @@ export async function verifyAndCompleteRazorpayPayment(
     customerPhone: string;
     addressId?: string;
     shippingAddress?: Record<string, unknown>;
+    directItem?: DirectBuyItemInput;
   }
 ) {
   const payment = await prisma.payment.findUnique({ where: { id: input.paymentId } });
@@ -440,8 +583,11 @@ export async function verifyAndCompleteRazorpayPayment(
       addressSnapshot,
       razorpayPaymentId: input.razorpayPaymentId,
       razorpaySignature: input.razorpaySignature,
+      directItem: input.directItem,
     })
   );
+
+  void dispatchOrderConfirmationEmail(order);
 
   return { status: 'PAID' as const, order };
 }

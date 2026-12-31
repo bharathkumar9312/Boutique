@@ -23,7 +23,7 @@ export function ProductCard({ product }: { product: Product }) {
   );
 
   return (
-    <div className="group relative flex flex-col justify-between overflow-hidden rounded-xl border border-sand bg-white transition-shadow hover:shadow-md">
+    <div className="group relative flex flex-col justify-between rounded-xl border border-sand bg-white transition-shadow hover:shadow-md">
       <div className="absolute right-2.5 top-2.5 z-20">
         <ProductShareButton
           productName={product.name}
@@ -32,14 +32,14 @@ export function ProductCard({ product }: { product: Product }) {
         />
       </div>
       <Link href={`/products/${product.slug}`} className="block">
-        <div className="glass-shine relative aspect-[4/5] w-full overflow-hidden bg-alabaster sm:aspect-[3/4]">
+        <div className="glass-shine relative aspect-[4/5] w-full overflow-hidden rounded-t-xl bg-alabaster sm:aspect-[3/4]">
           {primaryImage ? (
             <Image
               src={primaryImage.url}
               alt={primaryImage.altText || product.name}
               fill
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-              className="object-cover transition-transform duration-500 group-hover:scale-105"
+              className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
             />
           ) : (
             <div className="flex h-full items-center justify-center text-xs uppercase tracking-widest text-stone">

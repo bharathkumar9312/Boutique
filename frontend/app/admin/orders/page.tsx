@@ -154,7 +154,7 @@ export default function AdminOrdersPage() {
     <div>
       <h1>Your Shop Name</h1>
       <p style="margin:4px 0 0;font-size:12px;color:#78716C;">73, Pettavaithalai, Trichy, Tamil Nadu</p>
-      <p style="margin:2px 0 0;font-size:12px;color:#78716C;">Phone: 9345733128 · bharathbharathkumar807@gmail.com</p>
+      <p style="margin:2px 0 0;font-size:12px;color:#78716C;">Phone: 9345733128 · harshinicse2003@gmail.com</p>
     </div>
     <div style="text-align:right;font-size:13px;">
       <strong style="font-size:16px;">INVOICE</strong><br/>
@@ -290,9 +290,8 @@ export default function AdminOrdersPage() {
         <button
           type="button"
           onClick={() => setStatusFilter(statusFilter === 'PENDING' ? '' : 'PENDING')}
-          className={`rounded-xl border border-red-200 bg-gradient-to-br from-red-50 to-white p-5 text-left shadow-md shadow-red-100/80 transition-all hover:-translate-y-0.5 hover:shadow-lg ${
-            statusFilter === 'PENDING' ? 'ring-2 ring-red-500' : ''
-          }`}
+          className={`rounded-xl border border-red-200 bg-gradient-to-br from-red-50 to-white p-5 text-left shadow-md shadow-red-100/80 transition-all hover:-translate-y-0.5 hover:shadow-lg ${statusFilter === 'PENDING' ? 'ring-2 ring-red-500' : ''
+            }`}
         >
           <div className="flex items-center justify-between">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-red-700">
@@ -306,9 +305,8 @@ export default function AdminOrdersPage() {
         <button
           type="button"
           onClick={() => setStatusFilter(statusFilter === 'PREPARING' ? '' : 'PREPARING')}
-          className={`rounded-xl border border-blue-200 bg-gradient-to-br from-blue-50 to-white p-5 text-left shadow-md shadow-blue-100/80 transition-all hover:-translate-y-0.5 hover:shadow-lg ${
-            statusFilter === 'PREPARING' ? 'ring-2 ring-blue-500' : ''
-          }`}
+          className={`rounded-xl border border-blue-200 bg-gradient-to-br from-blue-50 to-white p-5 text-left shadow-md shadow-blue-100/80 transition-all hover:-translate-y-0.5 hover:shadow-lg ${statusFilter === 'PREPARING' ? 'ring-2 ring-blue-500' : ''
+            }`}
         >
           <div className="flex items-center justify-between">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-blue-700">
@@ -322,9 +320,8 @@ export default function AdminOrdersPage() {
         <button
           type="button"
           onClick={() => setStatusFilter(statusFilter === 'DELIVERED' ? '' : 'DELIVERED')}
-          className={`rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-5 text-left shadow-md shadow-emerald-100/80 transition-all hover:-translate-y-0.5 hover:shadow-lg ${
-            statusFilter === 'DELIVERED' ? 'ring-2 ring-emerald-500' : ''
-          }`}
+          className={`rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-5 text-left shadow-md shadow-emerald-100/80 transition-all hover:-translate-y-0.5 hover:shadow-lg ${statusFilter === 'DELIVERED' ? 'ring-2 ring-emerald-500' : ''
+            }`}
         >
           <div className="flex items-center justify-between">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
@@ -432,9 +429,9 @@ export default function AdminOrdersPage() {
         <div className="space-y-4 rounded-xl border border-espresso/25 bg-white p-4 shadow-md sm:p-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0">
-              <h2 className="break-words font-serif text-xl text-espresso sm:text-2xl">
+              <h2 className="break-words font-sans text-lg font-semibold tracking-tight text-espresso sm:text-xl">
                 {selectedOrder.orderNumber}{' '}
-                <span className="block text-sm font-sans text-stone sm:inline sm:text-xl sm:font-serif sm:text-espresso">
+                <span className="block text-sm font-normal text-stone sm:inline sm:text-lg">
                   ({selectedOrder.trackingCode})
                 </span>
               </h2>

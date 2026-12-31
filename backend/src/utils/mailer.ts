@@ -1,5 +1,27 @@
 import nodemailer from 'nodemailer';
 
+function createGmailTransporter(smtpUser: string, smtpAppPassword: string) {
+  return nodemailer.createTransport({
+    host: 'smtp.gmail.com',
+    port: 465,
+    secure: true,
+    auth: {
+      user: smtpUser,
+      pass: smtpAppPassword,
+    },
+  });
+}
+
+function formatInr(amount: number | string): string {
+  const num = typeof amount === 'string' ? parseFloat(amount) : amount;
+  if (Number.isNaN(num)) return '₹0';
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    maximumFractionDigits: 0,
+  }).format(num);
+}
+
 export async function sendPasswordResetEmail(params: {
   smtpUser: string;
   smtpAppPassword: string;
@@ -7,15 +29,7 @@ export async function sendPasswordResetEmail(params: {
   brandName: string;
   resetUrl: string;
 }) {
-  const transporter = nodemailer.createTransport({
-    host: 'smtp.gmail.com',
-    port: 465,
-    secure: true,
-    auth: {
-      user: params.smtpUser,
-      pass: params.smtpAppPassword,
-    },
-  });
+  const transporter = createGmailTransporter(params.smtpUser, params.smtpAppPassword);
 
   await transporter.sendMail({
     from: `"${params.brandName}" <${params.smtpUser}>`,
@@ -35,6 +49,128 @@ export async function sendPasswordResetEmail(params: {
         </p>
         <p style="font-family: sans-serif; font-size: 12px; color: #78716C;">
           If you did not request this, you can safely ignore this email.
+        </p>
+      </div>
+    `,
+  });
+}
+
+export async function sendOrderConfirmationEmail(params: {
+  smtpUser: string;
+  smtpAppPassword: string;
+  toEmail: string;
+  customerName: string;
+  brandName: string;
+  logoUrl?: string | null;
+  appUrl: string;
+  orderNumber: string;
+  trackingCode: string;
+  subtotal: number | string;
+  deliveryCharge: number | string;
+  totalAmount: number | string;
+  items: Array<{
+    productName: string;
+    size: string;
+    color: string;
+    quantity: number;
+    unitPrice: number | string;
+    lineTotal: number | string;
+  }>;
+}) {
+  const transporter = createGmailTransporter(params.smtpUser, params.smtpAppPassword);
+  const trackUrl = `${params.appUrl.replace(/\/$/, '')}/track-order?code=${encodeURIComponent(params.trackingCode)}`;
+  const siteUrl = params.appUrl.replace(/\/$/, '');
+  const deliveryNum = Number(params.deliveryCharge);
+
+  const itemsRows = params.items
+    .map(
+      (item) => `
+      <tr>
+        <td style="padding: 10px 8px; border-bottom: 1px solid #E7E0D6; font-family: sans-serif; font-size: 13px; color: #1C1917;">
+          <strong>${item.productName}</strong><br />
+          <span style="font-size: 11px; color: #78716C;">${item.size} / ${item.color}</span>
+        </td>
+        <td style="padding: 10px 8px; border-bottom: 1px solid #E7E0D6; font-family: sans-serif; font-size: 13px; text-align: center; color: #292524;">
+          ${item.quantity}
+        </td>
+        <td style="padding: 10px 8px; border-bottom: 1px solid #E7E0D6; font-family: sans-serif; font-size: 13px; text-align: right; color: #292524;">
+          ${formatInr(item.unitPrice)}
+        </td>
+        <td style="padding: 10px 8px; border-bottom: 1px solid #E7E0D6; font-family: sans-serif; font-size: 13px; text-align: right; font-weight: 600; color: #1C1917;">
+          ${formatInr(item.lineTotal)}
+        </td>
+      </tr>
+    `
+    )
+    .join('');
+
+  const logoBlock = params.logoUrl
+    ? `<img src="${params.logoUrl}" alt="${params.brandName}" style="width: 64px; height: 64px; border-radius: 50%; object-fit: cover; margin-bottom: 10px;" />`
+    : '';
+
+  await transporter.sendMail({
+    from: `"${params.brandName}" <${params.smtpUser}>`,
+    to: params.toEmail,
+    subject: `Order Confirmed (${params.orderNumber}) — Thank you for shopping with ${params.brandName}!`,
+    html: `
+      <div style="font-family: Georgia, serif; max-width: 600px; margin: 0 auto; padding: 28px; border: 1px solid #E7E0D6; background: #FAF8F5; color: #1C1917;">
+        <div style="text-align: center; border-bottom: 1px solid #E7E0D6; padding-bottom: 18px;">
+          ${logoBlock}
+          <h1 style="margin: 0; font-size: 24px; font-weight: 500; color: #1C1917;">${params.brandName}</h1>
+          <p style="margin: 6px 0 0; font-family: sans-serif; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #9A7B4F;">
+            Thank You For Shopping With Us
+          </p>
+        </div>
+
+        <div style="padding: 20px 0 12px; font-family: sans-serif; font-size: 14px; line-height: 1.6; color: #292524;">
+          <p style="margin: 0 0 10px;">Hi <strong>${params.customerName}</strong>,</p>
+          <p style="margin: 0;">
+            We have received your order! Here is your order summary &amp; bill:
+          </p>
+        </div>
+
+        <div style="background: #FFFFFF; border: 1px solid #E7E0D6; border-radius: 8px; padding: 14px 16px; margin-bottom: 18px; font-family: sans-serif; font-size: 13px;">
+          <p style="margin: 0 0 6px;"><strong>Order ID:</strong> ${params.orderNumber}</p>
+          <p style="margin: 0;"><strong>Tracking ID:</strong> ${params.trackingCode}</p>
+        </div>
+
+        <table style="width: 100%; border-collapse: collapse; background: #FFFFFF; border: 1px solid #E7E0D6;">
+          <thead>
+            <tr style="background: #F3EFE9; font-family: sans-serif; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #78716C;">
+              <th style="padding: 10px 8px; text-align: left;">Product</th>
+              <th style="padding: 10px 8px; text-align: center;">Qty</th>
+              <th style="padding: 10px 8px; text-align: right;">Price</th>
+              <th style="padding: 10px 8px; text-align: right;">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${itemsRows}
+          </tbody>
+        </table>
+
+        <div style="background: #FFFFFF; border: 1px solid #E7E0D6; border-top: none; padding: 14px 16px; font-family: sans-serif; font-size: 13px;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 6px; color: #78716C;">
+            <span>Subtotal:&nbsp;</span>
+            <strong style="color: #1C1917;">${formatInr(params.subtotal)}</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 8px; color: #78716C;">
+            <span>Delivery Charge:&nbsp;</span>
+            <strong style="color: #1C1917;">${deliveryNum === 0 ? 'Free' : formatInr(deliveryNum)}</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; border-top: 1px solid #E7E0D6; padding-top: 8px; font-size: 15px; color: #1C1917;">
+            <strong>Final Payable:&nbsp;</strong>
+            <strong>${formatInr(params.totalAmount)}</strong>
+          </div>
+        </div>
+
+        <div style="text-align: center; margin: 24px 0 12px;">
+          <a href="${trackUrl}" style="display: inline-block; background: #1C1917; color: #FAF8F5; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-family: sans-serif; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase;">
+            Track Your Order
+          </a>
+        </div>
+
+        <p style="text-align: center; font-family: sans-serif; font-size: 12px; color: #78716C; margin-top: 16px;">
+          Visit our store: <a href="${siteUrl}" style="color: #9A7B4F;">${siteUrl}</a>
         </p>
       </div>
     `,

@@ -50,7 +50,7 @@ export default async function GalleryPage() {
                   alt={img.altText || p.name}
                   fill
                   sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
                 />
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-espresso/80 to-transparent p-3 text-ivory opacity-0 transition-opacity group-hover:opacity-100">
                   <p className="font-serif text-base">{p.name}</p>

@@ -16,7 +16,7 @@ export function Footer({ categories, settings }: FooterProps) {
     settings?.description ||
     'Curated handcrafted sarees, designer kurtis, dresses, and artisan accessories.';
   const phone = settings?.contactPhone || '9345733128';
-  const email = settings?.contactEmail || 'bharathbharathkumar807@gmail.com';
+  const email = settings?.contactEmail || 'harshinicse2003@gmail.com';
   const address =
     settings?.shopAddress || '73, Pettavaithalai, Trichy, Tamil Nadu';
   const mapsUrl =

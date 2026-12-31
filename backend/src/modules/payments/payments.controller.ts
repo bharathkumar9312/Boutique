@@ -3,7 +3,11 @@ import { AuthenticatedRequest } from '@/middleware/auth';
 import * as paymentsService from './payments.service';
 
 export async function initCheckout(req: AuthenticatedRequest, res: Response) {
-  const data = await paymentsService.initCheckoutPayment(req.user!.id, req.body?.provider);
+  const data = await paymentsService.initCheckoutPayment(
+    req.user!.id,
+    req.body?.provider,
+    req.body?.directItem
+  );
   res.json({ success: true, data });
 }
 

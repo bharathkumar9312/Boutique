@@ -67,7 +67,7 @@ async function main() {
     await prisma.websiteSetting.create({
       data: {
         contactPhone: '9345733128',
-        contactEmail: 'bharathbharathkumar807@gmail.com',
+        contactEmail: 'harshinicse2003@gmail.com',
         whatsappNumber: '919345733128',
         shopAddress: '73, Pettavaithalai, Trichy, Tamil Nadu',
         googleMapsUrl: 'https://maps.google.com/?q=73+Pettavaithalai+Trichy+Tamil+Nadu',
@@ -78,7 +78,7 @@ async function main() {
       where: { id: existingSite.id },
       data: {
         contactPhone: '9345733128',
-        contactEmail: 'bharathbharathkumar807@gmail.com',
+        contactEmail: 'harshinicse2003@gmail.com',
         whatsappNumber: '919345733128',
         shopAddress: '73, Pettavaithalai, Trichy, Tamil Nadu',
         googleMapsUrl: 'https://maps.google.com/?q=73+Pettavaithalai+Trichy+Tamil+Nadu',

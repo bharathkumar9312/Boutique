@@ -29,3 +29,8 @@ export const updateBannersSchema = z.object({
   heroImageUrl: z.string().url().nullable().optional().or(z.literal('')),
   aboutBannerImageUrl: z.string().url().nullable().optional().or(z.literal('')),
 });
+
+export const updateEmailSettingsSchema = z.object({
+  smtpUser: z.string().trim().email().nullable().optional().or(z.literal('')),
+  smtpAppPassword: z.string().trim().max(100).nullable().optional().or(z.literal('')),
+});

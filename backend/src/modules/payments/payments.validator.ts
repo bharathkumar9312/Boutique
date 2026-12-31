@@ -13,8 +13,15 @@ const shippingAddressSnapshotSchema = z.object({
   deliveryInstructions: z.string().trim().optional(),
 });
 
+const directItemSchema = z.object({
+  productId: z.string().uuid(),
+  variantId: z.string().uuid(),
+  quantity: z.coerce.number().int().min(1).max(20),
+});
+
 export const initCheckoutPaymentSchema = z.object({
   provider: z.enum(['DEMO', 'RAZORPAY']).optional(),
+  directItem: directItemSchema.optional(),
 });
 
 export const demoCompletePaymentSchema = z.object({
@@ -25,6 +32,7 @@ export const demoCompletePaymentSchema = z.object({
   customerPhone: z.string().trim().min(10).max(15),
   addressId: z.string().uuid().optional(),
   shippingAddress: shippingAddressSnapshotSchema.optional(),
+  directItem: directItemSchema.optional(),
 });
 
 export const razorpayVerifySchema = z.object({
@@ -37,4 +45,5 @@ export const razorpayVerifySchema = z.object({
   customerPhone: z.string().trim().min(10).max(15),
   addressId: z.string().uuid().optional(),
   shippingAddress: shippingAddressSnapshotSchema.optional(),
+  directItem: directItemSchema.optional(),
 });

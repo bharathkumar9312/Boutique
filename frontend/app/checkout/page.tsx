@@ -1,14 +1,16 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useAuth } from '@/components/providers/AppProviders';
 import { apiFetch, ApiClientError } from '@/lib/api';
-import { formatPrice } from '@/lib/format';
+import { formatPrice, getEffectivePrice } from '@/lib/format';
 import { Button, buttonClassName } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { OrderConfetti } from '@/components/storefront/OrderConfetti';
 import { FaqAccordion, type FaqItem } from '@/components/storefront/FaqAccordion';
+import type { Product } from '@/types';
 
 const CHECKOUT_FAQS: FaqItem[] = [
   {
@@ -55,9 +57,44 @@ interface DeliverySettings {
   isFreeDeliveryEnabled: boolean;
 }
 
+interface CheckoutLineItem {
+  id: string;
+  productId: string;
+  variantId: string;
+  productName: string;
+  size: string;
+  color: string;
+  unitPrice: number;
+  quantity: number;
+  lineSubtotal: number;
+}
+
 export default function CheckoutPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="container-boutique py-16 text-center text-sm text-stone">
+          Loading checkout...
+        </div>
+      }
+    >
+      <CheckoutContent />
+    </Suspense>
+  );
+}
+
+function CheckoutContent() {
+  const searchParams = useSearchParams();
+  const isBuyNow = searchParams.get('mode') === 'buy_now';
+  const buyNowSlug = searchParams.get('slug') || '';
+  const buyNowProductId = searchParams.get('productId') || '';
+  const buyNowVariantId = searchParams.get('variantId') || '';
+  const buyNowQty = Math.max(1, Number(searchParams.get('quantity') || '1') || 1);
+
   const { user, accessToken, cart, refreshCart, isLoading } = useAuth();
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
+  const [buyNowItem, setBuyNowItem] = useState<CheckoutLineItem | null>(null);
+  const [buyNowLoading, setBuyNowLoading] = useState(isBuyNow);
 
   const [customerName, setCustomerName] = useState('');
   const [customerEmail, setCustomerEmail] = useState('');
@@ -81,7 +118,12 @@ export default function CheckoutPage() {
     deliveryInstructions: '',
   });
 
-  const [deliverySettings, setDeliverySettings] = useState<DeliverySettings | null>(null);
+  const [deliverySettings, setDeliverySettings] = useState<DeliverySettings>({
+    flatDeliveryCharge: 99,
+    freeDeliveryThreshold: 1999,
+    isFreeDeliveryEnabled: true,
+  });
+  const [deliveryLoaded, setDeliveryLoaded] = useState(false);
   const [paymentInit, setPaymentInit] = useState<{
     provider: 'DEMO' | 'RAZORPAY';
     paymentId: string;
@@ -113,12 +155,44 @@ export default function CheckoutPage() {
         })
         .catch(() => {});
     }
-    apiFetch<{ data: DeliverySettings }>('/delivery')
-      .then((res) => setDeliverySettings(res.data))
-      .catch(() => {});
+    apiFetch<{ data: DeliverySettings }>('/delivery', { cache: 'no-store' })
+      .then((res) => {
+        if (res.data) setDeliverySettings(res.data);
+      })
+      .catch(() => {})
+      .finally(() => setDeliveryLoaded(true));
   }, [user, accessToken]);
 
-  if (isLoading) {
+  useEffect(() => {
+    if (!isBuyNow || !buyNowSlug || !buyNowVariantId) {
+      setBuyNowLoading(false);
+      return;
+    }
+    setBuyNowLoading(true);
+    apiFetch<{ data: { product: Product } }>(`/products/${encodeURIComponent(buyNowSlug)}`)
+      .then((res) => {
+        const p = res.data.product;
+        const variant = p.variants.find((v) => v.id === buyNowVariantId);
+        if (p && variant) {
+          const unitPrice = getEffectivePrice(p.price, p.offerPrice);
+          setBuyNowItem({
+            id: variant.id,
+            productId: p.id,
+            variantId: variant.id,
+            productName: p.name,
+            size: variant.size,
+            color: variant.color,
+            unitPrice,
+            quantity: buyNowQty,
+            lineSubtotal: Number((unitPrice * buyNowQty).toFixed(2)),
+          });
+        }
+      })
+      .catch(() => setBuyNowItem(null))
+      .finally(() => setBuyNowLoading(false));
+  }, [isBuyNow, buyNowSlug, buyNowVariantId, buyNowQty]);
+
+  if (isLoading || buyNowLoading) {
     return <div className="container-boutique py-16 text-center text-sm text-stone">Loading checkout...</div>;
   }
 
@@ -182,11 +256,18 @@ export default function CheckoutPage() {
     );
   }
 
-  const items = cart?.items ?? [];
+  const items: CheckoutLineItem[] = isBuyNow
+    ? buyNowItem
+      ? [buyNowItem]
+      : []
+    : (cart?.items ?? []);
+
   if (items.length === 0) {
     return (
       <div className="container-boutique py-16 text-center">
-        <h1 className="font-serif text-3xl text-espresso">Your Bag is Empty</h1>
+        <h1 className="font-serif text-3xl text-espresso">
+          {isBuyNow ? 'Selected Product Unavailable' : 'Your Bag is Empty'}
+        </h1>
         <Link
           href="/shop"
           className={buttonClassName({ variant: 'primary', size: 'lg', className: 'mt-6' })}
@@ -197,15 +278,22 @@ export default function CheckoutPage() {
     );
   }
 
-  const subtotal = cart?.subtotal ?? 0;
-  const deliveryCharge =
-    deliverySettings &&
-    !(
-      deliverySettings.isFreeDeliveryEnabled &&
-      subtotal >= Number(deliverySettings.freeDeliveryThreshold)
-    )
-      ? Number(deliverySettings.flatDeliveryCharge)
-      : 0;
+  const subtotal = isBuyNow
+    ? items.reduce((sum, item) => sum + item.lineSubtotal, 0)
+    : (cart?.subtotal ?? 0);
+  const directItemPayload =
+    isBuyNow && buyNowItem
+      ? {
+          productId: buyNowProductId || buyNowItem.productId,
+          variantId: buyNowItem.variantId,
+          quantity: buyNowItem.quantity,
+        }
+      : undefined;
+  const freeThreshold = Number(deliverySettings.freeDeliveryThreshold || 0);
+  const flatCharge = Number(deliverySettings.flatDeliveryCharge || 0);
+  const qualifiesForFreeDelivery =
+    Boolean(deliverySettings.isFreeDeliveryEnabled) && subtotal >= freeThreshold;
+  const deliveryCharge = qualifiesForFreeDelivery ? 0 : flatCharge;
   const finalAmount = subtotal + deliveryCharge;
 
   const saveNewAddress = async (e: React.FormEvent) => {
@@ -242,7 +330,9 @@ export default function CheckoutPage() {
       }>('/payments/checkout/init', {
         method: 'POST',
         accessToken: accessToken ?? undefined,
-        body: JSON.stringify({}),
+        body: JSON.stringify(
+          directItemPayload ? { directItem: directItemPayload } : {}
+        ),
       });
       setPaymentInit(res.data);
       setStep(4);
@@ -273,6 +363,7 @@ export default function CheckoutPage() {
           customerEmail,
           customerPhone,
           addressId: selectedAddressId,
+          ...(directItemPayload ? { directItem: directItemPayload } : {}),
         }),
       });
 
@@ -352,18 +443,26 @@ export default function CheckoutPage() {
                 onChange={(e) => setCustomerPhone(e.target.value)}
                 required
               />
-              <Button
-                onClick={() => {
-                  if (!customerName || !customerEmail || !customerPhone) {
-                    setError('Please fill in all customer contact fields.');
-                    return;
-                  }
-                  setError(null);
-                  setStep(2);
-                }}
-              >
-                Continue to Delivery Address
-              </Button>
+              <div className="flex flex-wrap gap-3 pt-2">
+                <Link
+                  href="/cart"
+                  className={buttonClassName({ variant: 'outline', size: 'md' })}
+                >
+                  Back
+                </Link>
+                <Button
+                  onClick={() => {
+                    if (!customerName || !customerEmail || !customerPhone) {
+                      setError('Please fill in all customer contact fields.');
+                      return;
+                    }
+                    setError(null);
+                    setStep(2);
+                  }}
+                >
+                  Continue to Delivery Address
+                </Button>
+              </div>
             </div>
           )}
 
@@ -500,14 +599,21 @@ export default function CheckoutPage() {
                       setNewAddress({ ...newAddress, deliveryInstructions: e.target.value })
                     }
                   />
-                  <div className="sm:col-span-2 flex gap-3 pt-2">
+                  <div className="sm:col-span-2 flex flex-wrap gap-3 pt-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setStep(1)}
+                    >
+                      Back
+                    </Button>
                     <Button type="submit" isLoading={busy}>
                       Save Address
                     </Button>
                     {addresses.length > 0 && (
                       <Button
                         type="button"
-                        variant="outline"
+                        variant="secondary"
                         onClick={() => setShowNewAddress(false)}
                       >
                         Cancel
@@ -529,7 +635,7 @@ export default function CheckoutPage() {
                     <div>
                       <p className="font-medium text-espresso">{item.productName}</p>
                       <p className="text-xs text-stone">
-                        {item.size} / {item.color} · Qty: {item.quantity}
+                        {item.size} / {item.color} · Qty: {item.quantity} × {formatPrice(item.unitPrice)}
                       </p>
                     </div>
                     <p className="font-medium">{formatPrice(item.lineSubtotal)}</p>
@@ -563,6 +669,13 @@ export default function CheckoutPage() {
                   </p>
                   <div className="flex flex-wrap gap-3">
                     <Button
+                      variant="outline"
+                      disabled={busy}
+                      onClick={() => setStep(3)}
+                    >
+                      Back
+                    </Button>
+                    <Button
                       isLoading={busy}
                       onClick={() => handleDemoOutcome('SUCCESS')}
                     >
@@ -583,6 +696,12 @@ export default function CheckoutPage() {
                   <p className="text-stone">
                     Razorpay order created. Complete payment via the Razorpay Checkout modal in live mode.
                   </p>
+                  <Button
+                    variant="outline"
+                    onClick={() => setStep(3)}
+                  >
+                    Back
+                  </Button>
                 </div>
               )}
             </div>
@@ -592,15 +711,41 @@ export default function CheckoutPage() {
         {/* Summary Sidebar */}
         <aside className="h-fit border border-sand bg-white p-6">
           <h2 className="font-serif text-2xl text-espresso">Order Totals</h2>
-          <div className="mt-5 space-y-3 border-b border-sand pb-4 text-sm">
+          <div className="mt-4 divide-y divide-sand border-b border-sand pb-3 text-xs">
+            {items.map((item) => (
+              <div key={item.id} className="flex items-start justify-between gap-3 py-2">
+                <div>
+                  <p className="font-medium text-espresso">{item.productName}</p>
+                  <p className="text-stone">
+                    Qty: {item.quantity} × {formatPrice(item.unitPrice)}
+                  </p>
+                </div>
+                <span className="shrink-0 font-medium text-espresso">
+                  {formatPrice(item.lineSubtotal)}
+                </span>
+              </div>
+            ))}
+          </div>
+          <div className="mt-4 space-y-3 border-b border-sand pb-4 text-sm">
             <div className="flex justify-between">
               <span className="text-stone">Product Subtotal</span>
               <span>{formatPrice(subtotal)}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-stone">Delivery Charge</span>
-              <span>{deliveryCharge === 0 ? 'Free' : formatPrice(deliveryCharge)}</span>
+              <span>
+                {!deliveryLoaded && deliveryCharge === 0
+                  ? 'Calculating...'
+                  : deliveryCharge === 0
+                  ? 'Free'
+                  : formatPrice(deliveryCharge)}
+              </span>
             </div>
+            {deliverySettings.isFreeDeliveryEnabled && !qualifiesForFreeDelivery && freeThreshold > subtotal && (
+              <p className="text-[11px] text-gold-dark">
+                Add {formatPrice(freeThreshold - subtotal)} more for Free Delivery
+              </p>
+            )}
           </div>
           <div className="mt-4 flex justify-between text-base font-semibold text-espresso">
             <span>Final Payable</span>

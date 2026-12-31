@@ -56,7 +56,7 @@ export default async function ContactPage() {
 
             <div className="flex items-center gap-3">
               <Mail className="h-4 w-4 text-gold" />
-              <span>{settings?.contactEmail || 'bharathbharathkumar807@gmail.com'}</span>
+              <span>{settings?.contactEmail || 'harshinicse2003@gmail.com'}</span>
             </div>
           </div>
 

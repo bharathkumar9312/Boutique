@@ -156,7 +156,7 @@ export function ProductShareButton({
       </button>
 
       {open && (
-        <div className="absolute right-0 top-10 z-30 w-40 overflow-hidden rounded-xl border border-sand bg-white py-1 shadow-lg">
+        <div className="absolute right-0 top-9 z-30 w-32 overflow-hidden rounded-xl border border-sand bg-white py-1 shadow-lg sm:w-36">
           <button
             type="button"
             onClick={shareWhatsApp}

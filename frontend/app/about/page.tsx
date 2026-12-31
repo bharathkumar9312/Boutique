@@ -141,7 +141,7 @@ export default async function AboutPage() {
                 alt="Bharathkumar - Boutique Founder"
                 fill
                 sizes="(max-width: 640px) 230px, (max-width: 768px) 320px, 450px"
-                className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
               />
             </div>
           </div>
@@ -189,7 +189,7 @@ export default async function AboutPage() {
                         alt={cat.name}
                         fill
                         sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                        className="object-cover transition-transform duration-500 group-hover:scale-105"
+                        className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
                       />
                     </div>
                     <div className="p-4 text-center">

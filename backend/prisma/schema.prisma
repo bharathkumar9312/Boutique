@@ -443,7 +443,7 @@ model WebsiteSetting {
   description        String   @default("Curated luxury sarees, kurtis, dresses, and artisan accessories.")
   logoUrl            String?  @default("https://res.cloudinary.com/dyetcsiy6/image/upload/v1797926250/Bk_logo.jpg")
   contactPhone       String   @default("9345733128")
-  contactEmail       String   @default("bharathbharathkumar807@gmail.com")
+  contactEmail       String   @default("harshinicse2003@gmail.com")
   whatsappNumber     String   @default("919345733128")
   instagramHandle    String   @default("bk.boutique")
   instagramUrl       String   @default("https://instagram.com/bk.boutique")

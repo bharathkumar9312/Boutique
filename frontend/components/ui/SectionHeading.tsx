@@ -44,7 +44,7 @@ export function SectionHeading({
       </div>
 
       {actionHref && actionLabel && (
-        <div className="mt-3 flex justify-end">
+        <div className="mt-3 flex justify-center sm:justify-end">
           <Link
             href={actionHref}
             className="text-xs font-medium uppercase tracking-widest text-espresso hover:text-gold"

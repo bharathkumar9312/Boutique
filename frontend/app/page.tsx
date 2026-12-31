@@ -149,7 +149,7 @@ export default async function HomePage() {
                       alt={cat.name}
                       fill
                       sizes="(max-width: 768px) 50vw, 25vw"
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                      className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
                     />
                   </div>
                   <div className="p-5">
@@ -292,7 +292,7 @@ export default async function HomePage() {
               <MessageCircle className="h-4 w-4" />
               WhatsApp Stylist
             </a>
-            <a
+            {/* <a
               href={settings?.instagramUrl || 'https://instagram.com'}
               target="_blank"
               rel="noopener noreferrer"
@@ -300,7 +300,7 @@ export default async function HomePage() {
             >
               <Instagram className="h-4 w-4" />
               @{settings?.instagramHandle || 'bk.boutique'}
-            </a>
+            </a> */}
           </div>
         </div>
       </section>

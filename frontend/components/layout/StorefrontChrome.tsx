@@ -6,6 +6,7 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { WhatsAppFloat } from '@/components/layout/WhatsAppFloat';
 import { RouteProgressBar } from '@/components/layout/RouteProgressBar';
+import { ScrollRevealObserver } from '@/components/layout/ScrollRevealObserver';
 import type { Category, WebsiteSettings } from '@/types';
 
 interface StorefrontChromeProps {
@@ -38,6 +39,7 @@ export function StorefrontChrome({
       <Suspense fallback={null}>
         <RouteProgressBar />
       </Suspense>
+      <ScrollRevealObserver />
       <Header categories={categories} settings={settings} />
       <main className="flex-1">{children}</main>
       <Footer categories={categories} settings={settings} />
