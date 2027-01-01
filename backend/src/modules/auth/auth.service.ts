@@ -215,16 +215,28 @@ export async function requestPasswordReset(email: string) {
   });
 
   const siteSettings = await prisma.websiteSetting.findFirst();
-  if (siteSettings?.smtpUser && siteSettings?.smtpAppPassword) {
-    const resetUrl = `${env.APP_URL}/forgot-password?token=${encodeURIComponent(rawToken)}`;
-    await sendPasswordResetEmail({
-      smtpUser: siteSettings.smtpUser,
-      smtpAppPassword: siteSettings.smtpAppPassword,
-      toEmail: user.email,
-      brandName: siteSettings.brandName || 'Your Shop Name',
-      resetUrl,
-    });
-    return { sent: true, emailSent: true };
+  const smtpUser = siteSettings?.smtpUser || env.SMTP_USER;
+  const smtpAppPassword = siteSettings?.smtpAppPassword || env.SMTP_APP_PASSWORD;
+
+  if (smtpUser && smtpAppPassword) {
+    const resetUrl = `${env.APP_URL.replace(/\/$/, '')}/forgot-password?token=${encodeURIComponent(rawToken)}`;
+    try {
+      await sendPasswordResetEmail({
+        smtpUser,
+        smtpAppPassword,
+        toEmail: user.email,
+        brandName: siteSettings?.brandName || 'Your Shop Name',
+        logoUrl: siteSettings?.logoUrl,
+        resetUrl,
+      });
+      return { sent: true, emailSent: true };
+    } catch (err) {
+      console.error('Password reset email failed:', err);
+      throw new AppError(
+        'Unable to send reset email right now. Please verify your Shop Email Settings.',
+        502
+      );
+    }
   }
 
   return {

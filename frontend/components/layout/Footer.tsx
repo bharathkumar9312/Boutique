@@ -21,7 +21,10 @@ export function Footer({ categories, settings }: FooterProps) {
     settings?.shopAddress || '73, Pettavaithalai, Trichy, Tamil Nadu';
   const mapsUrl =
     settings?.googleMapsUrl || 'https://maps.google.com/?q=73+Pettavaithalai+Trichy+Tamil+Nadu';
-  const instagramUrl = settings?.instagramUrl || 'https://instagram.com/bk.boutique';
+  const instagramUrl =
+    settings?.instagramUrl && !settings.instagramUrl.includes('bk.boutique')
+      ? settings.instagramUrl
+      : 'https://www.instagram.com/crazy_r_i_d_e_r_0/';
   const whatsappUrl = buildWhatsAppUrl(
     settings?.whatsappNumber || '919345733128',
     `Hello ${brandName}, I have an enquiry.`

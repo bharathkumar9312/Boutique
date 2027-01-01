@@ -27,28 +27,63 @@ export async function sendPasswordResetEmail(params: {
   smtpAppPassword: string;
   toEmail: string;
   brandName: string;
+  logoUrl?: string | null;
   resetUrl: string;
 }) {
   const transporter = createGmailTransporter(params.smtpUser, params.smtpAppPassword);
+  const logoBlock = params.logoUrl
+    ? `<img src="${params.logoUrl}" alt="${params.brandName}" style="width: 56px; height: 56px; border-radius: 50%; object-fit: cover; margin-bottom: 10px;" />`
+    : '';
 
   await transporter.sendMail({
     from: `"${params.brandName}" <${params.smtpUser}>`,
     to: params.toEmail,
     subject: `Reset your ${params.brandName} password`,
     html: `
-      <div style="font-family: Georgia, serif; max-width: 520px; margin: 0 auto; padding: 24px; border: 1px solid #E7E0D6; background: #FAF8F5; color: #1C1917;">
-        <h2 style="margin-top: 0; font-weight: 500;">Password Reset Request</h2>
+      <div style="font-family: Georgia, serif; max-width: 540px; margin: 0 auto; padding: 28px; border: 1px solid #E7E0D6; background: #FAF8F5; color: #1C1917;">
+        <div style="text-align: center; border-bottom: 1px solid #E7E0D6; padding-bottom: 16px; margin-bottom: 20px;">
+          ${logoBlock}
+          <h2 style="margin: 0; font-size: 22px; font-weight: 500; color: #1C1917;">${params.brandName}</h2>
+        </div>
+        <h3 style="margin-top: 0; font-size: 18px; font-weight: 500;">Reset Your Password</h3>
         <p style="font-family: sans-serif; font-size: 14px; line-height: 1.6; color: #292524;">
           We received a request to reset the password for your ${params.brandName} account.
           Click the button below to choose a new password. This link expires in 30 minutes.
         </p>
-        <p style="margin: 24px 0;">
-          <a href="${params.resetUrl}" style="display: inline-block; background: #1C1917; color: #FAF8F5; text-decoration: none; padding: 12px 24px; font-family: sans-serif; font-size: 13px; letter-spacing: 1px; text-transform: uppercase;">
+        <p style="margin: 26px 0; text-align: center;">
+          <a href="${params.resetUrl}" style="display: inline-block; background: #1C1917; color: #FAF8F5; text-decoration: none; padding: 13px 28px; border-radius: 8px; font-family: sans-serif; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase;">
             Reset Password
           </a>
         </p>
-        <p style="font-family: sans-serif; font-size: 12px; color: #78716C;">
+        <p style="font-family: sans-serif; font-size: 12px; color: #78716C; word-break: break-all;">
+          Or copy this link into your browser:<br />
+          <a href="${params.resetUrl}" style="color: #9A7B4F;">${params.resetUrl}</a>
+        </p>
+        <p style="font-family: sans-serif; font-size: 12px; color: #78716C; margin-top: 18px;">
           If you did not request this, you can safely ignore this email.
+        </p>
+      </div>
+    `,
+  });
+}
+
+export async function sendTestEmail(params: {
+  smtpUser: string;
+  smtpAppPassword: string;
+  toEmail: string;
+  brandName: string;
+}) {
+  const transporter = createGmailTransporter(params.smtpUser, params.smtpAppPassword);
+  await transporter.sendMail({
+    from: `"${params.brandName}" <${params.smtpUser}>`,
+    to: params.toEmail,
+    subject: `${params.brandName} — SMTP Email Test Successful`,
+    html: `
+      <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; border: 1px solid #E7E0D6; background: #FAF8F5; color: #1C1917;">
+        <h2 style="font-family: Georgia, serif; margin-top: 0;">Email Setup Verified!</h2>
+        <p style="font-size: 14px; line-height: 1.6; color: #292524;">
+          Your Gmail SMTP settings for <strong>${params.brandName}</strong> are working properly.
+          Password reset emails and order confirmation bills will now be delivered automatically.
         </p>
       </div>
     `,

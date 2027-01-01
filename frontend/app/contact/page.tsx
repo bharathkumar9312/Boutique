@@ -71,7 +71,11 @@ export default async function ContactPage() {
               <MessageCircle className="h-4 w-4" /> Chat on WhatsApp
             </a>
             <a
-              href={settings?.instagramUrl || 'https://instagram.com'}
+              href={
+                settings?.instagramUrl && !settings.instagramUrl.includes('bk.boutique')
+                  ? settings.instagramUrl
+                  : 'https://www.instagram.com/crazy_r_i_d_e_r_0/'
+              }
               target="_blank"
               rel="noopener noreferrer"
               className={buttonClassName({ variant: 'outline', size: 'lg', className: 'w-full' })}

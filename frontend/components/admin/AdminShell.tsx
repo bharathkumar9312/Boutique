@@ -150,7 +150,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             type="button"
             onClick={async () => {
               await logout();
-              window.location.replace('/admin/login');
+              window.location.replace('/');
             }}
             className="mt-2 flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-red-700 transition-colors hover:bg-red-50"
           >

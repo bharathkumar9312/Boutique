@@ -18,6 +18,7 @@ export default function AdminEmailSettingsPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [isConfigured, setIsConfigured] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [testing, setTesting] = useState(false);
 
   useEffect(() => {
     apiFetch<{ data: { smtpUser?: string | null; isSmtpConfigured?: boolean } }>('/settings')
@@ -49,6 +50,21 @@ export default function AdminEmailSettingsPage() {
       showError(err instanceof ApiClientError ? err.message : 'Unable to save email settings');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleTestEmail = async () => {
+    setTesting(true);
+    try {
+      const res = await apiFetch<{ message: string }>('/settings/email/test', {
+        method: 'POST',
+        accessToken: accessToken ?? undefined,
+      });
+      showSuccess(res.message || 'Test email sent! Check your inbox.');
+    } catch (err) {
+      showError(err instanceof ApiClientError ? err.message : 'Test email failed');
+    } finally {
+      setTesting(false);
     }
   };
 
@@ -105,9 +121,21 @@ export default function AdminEmailSettingsPage() {
           </p>
         </div>
 
-        <Button type="submit" size="lg" isLoading={saving}>
-          Save Email Settings
-        </Button>
+        <div className="flex flex-wrap gap-3">
+          <Button type="submit" size="lg" isLoading={saving}>
+            Save Email Settings
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
+            isLoading={testing}
+            disabled={!isConfigured}
+            onClick={handleTestEmail}
+          >
+            Send Test Email
+          </Button>
+        </div>
       </form>
     </div>
   );

@@ -441,11 +441,13 @@ async function dispatchOrderConfirmationEmail(order: {
 }) {
   try {
     const settings = await getWebsiteSettingsRaw();
-    if (!settings.smtpUser || !settings.smtpAppPassword) return;
+    const smtpUser = settings.smtpUser || env.SMTP_USER;
+    const smtpAppPassword = settings.smtpAppPassword || env.SMTP_APP_PASSWORD;
+    if (!smtpUser || !smtpAppPassword) return;
 
     await sendOrderConfirmationEmail({
-      smtpUser: settings.smtpUser,
-      smtpAppPassword: settings.smtpAppPassword,
+      smtpUser,
+      smtpAppPassword,
       toEmail: order.customerEmail,
       customerName: order.customerName,
       brandName: settings.brandName,

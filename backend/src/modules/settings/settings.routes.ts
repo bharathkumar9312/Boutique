@@ -12,5 +12,6 @@ router.get('/', asyncHandler(settingsController.get));
 router.patch('/', authenticate, requireSuperAdmin, validate({ body: updateWebsiteSettingsSchema }), asyncHandler(settingsController.update));
 router.patch('/banners', authenticate, requireAdmin, validate({ body: updateBannersSchema }), asyncHandler(settingsController.updateBanners));
 router.patch('/email', authenticate, requireAdmin, validate({ body: updateEmailSettingsSchema }), asyncHandler(settingsController.updateEmail));
+router.post('/email/test', authenticate, requireAdmin, asyncHandler(settingsController.testEmail));
 
 export default router;

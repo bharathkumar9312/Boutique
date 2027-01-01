@@ -29,6 +29,8 @@ const envSchema = z.object({
   RAZORPAY_KEY_ID: z.string().default(''),
   RAZORPAY_KEY_SECRET: z.string().default(''),
   RAZORPAY_WEBHOOK_SECRET: z.string().default(''),
+  SMTP_USER: z.string().default(''),
+  SMTP_APP_PASSWORD: z.string().default(''),
 });
 
 const parsed = envSchema.safeParse(process.env);
