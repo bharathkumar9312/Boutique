@@ -87,16 +87,16 @@ export async function loginCustomer(input: { email: string; password: string }) 
   });
 
   if (!user || !user.isActive) {
-    throw new AppError('Invalid email or password', 401);
+    throw new AppError('Please check login email or password', 401);
   }
 
   const valid = await verifyPassword(input.password, user.passwordHash);
   if (!valid) {
-    throw new AppError('Invalid email or password', 401);
+    throw new AppError('Please check login email or password', 401);
   }
 
   if (user.role.name !== 'CUSTOMER') {
-    throw new AppError('Please use the admin portal to sign in', 403);
+    throw new AppError('Please check login email or password', 401);
   }
 
   return issueTokensForUser(user);

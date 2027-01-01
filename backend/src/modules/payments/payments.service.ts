@@ -506,18 +506,20 @@ export async function completeDemoPayment(
 
   const addressSnapshot = await resolveShippingAddress(userId, input.addressId, input.shippingAddress);
 
-  const order = await prisma.$transaction((tx) =>
-    finalizePaidOrderInTransaction({
-      tx,
-      userId,
-      paymentId: payment.id,
-      paymentStatus: 'DEMO_SUCCESS',
-      customerName: input.customerName,
-      customerEmail: input.customerEmail,
-      customerPhone: input.customerPhone,
-      addressSnapshot,
-      directItem: input.directItem,
-    })
+  const order = await prisma.$transaction(
+    (tx) =>
+      finalizePaidOrderInTransaction({
+        tx,
+        userId,
+        paymentId: payment.id,
+        paymentStatus: 'DEMO_SUCCESS',
+        customerName: input.customerName,
+        customerEmail: input.customerEmail,
+        customerPhone: input.customerPhone,
+        addressSnapshot,
+        directItem: input.directItem,
+      }),
+    { maxWait: 10000, timeout: 20000 }
   );
 
   void dispatchOrderConfirmationEmail(order);
@@ -573,20 +575,22 @@ export async function verifyAndCompleteRazorpayPayment(
 
   const addressSnapshot = await resolveShippingAddress(userId, input.addressId, input.shippingAddress);
 
-  const order = await prisma.$transaction((tx) =>
-    finalizePaidOrderInTransaction({
-      tx,
-      userId,
-      paymentId: payment.id,
-      paymentStatus: 'PAID',
-      customerName: input.customerName,
-      customerEmail: input.customerEmail,
-      customerPhone: input.customerPhone,
-      addressSnapshot,
-      razorpayPaymentId: input.razorpayPaymentId,
-      razorpaySignature: input.razorpaySignature,
-      directItem: input.directItem,
-    })
+  const order = await prisma.$transaction(
+    (tx) =>
+      finalizePaidOrderInTransaction({
+        tx,
+        userId,
+        paymentId: payment.id,
+        paymentStatus: 'PAID',
+        customerName: input.customerName,
+        customerEmail: input.customerEmail,
+        customerPhone: input.customerPhone,
+        addressSnapshot,
+        razorpayPaymentId: input.razorpayPaymentId,
+        razorpaySignature: input.razorpaySignature,
+        directItem: input.directItem,
+      }),
+    { maxWait: 10000, timeout: 20000 }
   );
 
   void dispatchOrderConfirmationEmail(order);

@@ -346,90 +346,93 @@ export async function updateProduct(id: string, data: Record<string, any>) {
     rest.category = { connect: { id: categoryId } };
   }
 
-  return prisma.$transaction(async (tx) => {
-    if (Array.isArray(images)) {
-      await tx.productImage.deleteMany({ where: { productId: id } });
-      await tx.productImage.createMany({
-        data: images.map((img: any, idx: number) => ({
-          productId: id,
-          url: img.url,
-          publicId: img.publicId ?? null,
-          altText: img.altText,
-          isPrimary: idx === 0,
-          sortOrder: img.sortOrder ?? idx,
-        })),
-      });
-    }
-
-    if (Array.isArray(collectionIds)) {
-      await tx.collectionProduct.deleteMany({ where: { productId: id } });
-      if (collectionIds.length > 0) {
-        await tx.collectionProduct.createMany({
-          data: collectionIds.map((collectionId: string) => ({ productId: id, collectionId })),
+  return prisma.$transaction(
+    async (tx) => {
+      if (Array.isArray(images)) {
+        await tx.productImage.deleteMany({ where: { productId: id } });
+        await tx.productImage.createMany({
+          data: images.map((img: any, idx: number) => ({
+            productId: id,
+            url: img.url,
+            publicId: img.publicId ?? null,
+            altText: img.altText,
+            isPrimary: idx === 0,
+            sortOrder: img.sortOrder ?? idx,
+          })),
         });
       }
-    }
 
-    if (Array.isArray(variants)) {
-      const incomingIds = variants.filter((v: any) => v.id).map((v: any) => v.id);
-      await tx.productVariant.updateMany({
-        where: { productId: id, id: { notIn: incomingIds } },
-        data: { isActive: false },
-      });
-
-      for (const v of variants) {
-        if (v.id) {
-          await tx.productVariant.update({
-            where: { id: v.id },
-            data: {
-              size: v.size,
-              color: v.color,
-              colorHex: v.colorHex ?? null,
-              variantSku: v.variantSku || null,
-              stock: v.stock,
-              isActive: v.isActive ?? true,
-            },
-          });
-        } else {
-          await tx.productVariant.upsert({
-            where: {
-              productId_size_color: {
-                productId: id,
-                size: v.size,
-                color: v.color,
-              },
-            },
-            update: {
-              colorHex: v.colorHex ?? null,
-              variantSku: v.variantSku || null,
-              stock: v.stock,
-              isActive: v.isActive ?? true,
-            },
-            create: {
-              productId: id,
-              size: v.size,
-              color: v.color,
-              colorHex: v.colorHex ?? null,
-              variantSku: v.variantSku || null,
-              stock: v.stock,
-              isActive: v.isActive ?? true,
-            },
+      if (Array.isArray(collectionIds)) {
+        await tx.collectionProduct.deleteMany({ where: { productId: id } });
+        if (collectionIds.length > 0) {
+          await tx.collectionProduct.createMany({
+            data: collectionIds.map((collectionId: string) => ({ productId: id, collectionId })),
           });
         }
       }
-    }
 
-    return tx.product.update({
-      where: { id },
-      data: rest,
-      include: {
-        category: true,
-        images: { orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }] },
-        variants: { where: { isActive: true } },
-        collections: { include: { collection: true } },
-      },
-    });
-  });
+      if (Array.isArray(variants)) {
+        const incomingIds = variants.filter((v: any) => v.id).map((v: any) => v.id);
+        await tx.productVariant.updateMany({
+          where: { productId: id, id: { notIn: incomingIds } },
+          data: { isActive: false },
+        });
+
+        await Promise.all(
+          variants.map((v: any) =>
+            v.id
+              ? tx.productVariant.update({
+                  where: { id: v.id },
+                  data: {
+                    size: v.size,
+                    color: v.color,
+                    colorHex: v.colorHex ?? null,
+                    variantSku: v.variantSku || null,
+                    stock: v.stock,
+                    isActive: v.isActive ?? true,
+                  },
+                })
+              : tx.productVariant.upsert({
+                  where: {
+                    productId_size_color: {
+                      productId: id,
+                      size: v.size,
+                      color: v.color,
+                    },
+                  },
+                  update: {
+                    colorHex: v.colorHex ?? null,
+                    variantSku: v.variantSku || null,
+                    stock: v.stock,
+                    isActive: v.isActive ?? true,
+                  },
+                  create: {
+                    productId: id,
+                    size: v.size,
+                    color: v.color,
+                    colorHex: v.colorHex ?? null,
+                    variantSku: v.variantSku || null,
+                    stock: v.stock,
+                    isActive: v.isActive ?? true,
+                  },
+                })
+          )
+        );
+      }
+
+      return tx.product.update({
+        where: { id },
+        data: rest,
+        include: {
+          category: true,
+          images: { orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }] },
+          variants: { where: { isActive: true } },
+          collections: { include: { collection: true } },
+        },
+      });
+    },
+    { maxWait: 10000, timeout: 20000 }
+  );
 }
 
 export async function archiveProduct(id: string) {
