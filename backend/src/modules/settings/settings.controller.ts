@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { AuthenticatedRequest } from '@/middleware/auth';
 import { AppError } from '@/utils/AppError';
-import { sendTestEmail } from '@/utils/mailer';
+import { sendContactEnquiryEmail, sendTestEmail } from '@/utils/mailer';
 import { env } from '@/config/env';
 import * as settingsService from './settings.service';
 
@@ -71,4 +71,34 @@ export async function testEmail(req: AuthenticatedRequest, res: Response) {
   }
 
   res.json({ success: true, message: `Test email sent to ${toEmail}` });
+}
+
+export async function submitContactEnquiry(req: Request, res: Response) {
+  const settings = await settingsService.getWebsiteSettingsRaw();
+  const smtpUser = settings.smtpUser || env.SMTP_USER;
+  const smtpAppPassword = settings.smtpAppPassword || env.SMTP_APP_PASSWORD;
+
+  if (!smtpUser || !smtpAppPassword) {
+    throw new AppError('Contact email service is not configured yet.', 503);
+  }
+
+  try {
+    await sendContactEnquiryEmail({
+      smtpUser,
+      smtpAppPassword,
+      toEmail: 'bharathbharathkumar807@gmail.com',
+      brandName: settings.brandName || 'Your Shop Name',
+      clientName: req.body.name,
+      clientPhone: req.body.phone,
+      message: req.body.message,
+    });
+  } catch (err) {
+    console.error('Contact enquiry email failed:', err);
+    throw new AppError('Unable to send your enquiry right now. Please try again shortly.', 502);
+  }
+
+  res.json({
+    success: true,
+    message: 'Thank you! Your contact details have been sent. We will reach out shortly.',
+  });
 }

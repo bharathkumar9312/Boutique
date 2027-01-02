@@ -146,6 +146,49 @@ export async function sendTestEmail(params: {
   });
 }
 
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+export async function sendContactEnquiryEmail(params: {
+  smtpUser: string;
+  smtpAppPassword: string;
+  toEmail: string;
+  brandName: string;
+  clientName: string;
+  clientPhone: string;
+  message?: string;
+}) {
+  const safeName = escapeHtml(params.clientName);
+  const safePhone = escapeHtml(params.clientPhone);
+  const safeMsg = params.message?.trim() ? escapeHtml(params.message.trim()) : '';
+
+  await deliverEmail({
+    smtpUser: params.smtpUser,
+    smtpAppPassword: params.smtpAppPassword,
+    toEmail: params.toEmail,
+    brandName: params.brandName,
+    subject: `New Contact Enquiry from ${safeName} (${safePhone})`,
+    html: `
+      <div style="font-family: Georgia, serif; max-width: 540px; margin: 0 auto; padding: 24px; border: 1px solid #E7E0D6; background: #FAF8F5; color: #1C1917;">
+        <h2 style="margin: 0 0 12px; font-size: 22px; font-weight: 500; color: #1C1917;">
+          New Contact Enquiry — ${escapeHtml(params.brandName)}
+        </h2>
+        <div style="background: #FFFFFF; border: 1px solid #E7E0D6; border-radius: 8px; padding: 16px; font-family: sans-serif; font-size: 14px; line-height: 1.7; color: #292524;">
+          <p style="margin: 0 0 8px;"><strong>Client Name:</strong> ${safeName}</p>
+          <p style="margin: 0 0 ${safeMsg ? '8px' : '0'};"><strong>Contact Number:</strong> ${safePhone}</p>
+          ${safeMsg ? `<p style="margin: 0;"><strong>Message:</strong> ${safeMsg}</p>` : ''}
+        </div>
+      </div>
+    `,
+  });
+}
+
 export async function sendOrderConfirmationEmail(params: {
   smtpUser: string;
   smtpAppPassword: string;

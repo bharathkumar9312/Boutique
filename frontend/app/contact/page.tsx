@@ -4,6 +4,7 @@ import { safeServerFetch } from '@/lib/api';
 import { buildWhatsAppUrl } from '@/lib/format';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { buttonClassName } from '@/components/ui/Button';
+import { ContactEnquiryForm } from '@/components/storefront/ContactEnquiryForm';
 import type { WebsiteSettings } from '@/types';
 
 export const metadata: Metadata = {
@@ -84,6 +85,8 @@ export default async function ContactPage() {
             </a>
           </div>
         </div>
+
+        <ContactEnquiryForm />
       </div>
     </div>
   );

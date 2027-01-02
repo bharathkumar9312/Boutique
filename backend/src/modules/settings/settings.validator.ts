@@ -36,3 +36,9 @@ export const updateEmailSettingsSchema = z.object({
   smtpUser: z.string().trim().email().nullable().optional().or(z.literal('')),
   smtpAppPassword: z.string().trim().max(500).nullable().optional().or(z.literal('')),
 });
+
+export const contactEnquirySchema = z.object({
+  name: z.string().trim().min(2, 'Please enter your name').max(120),
+  phone: z.string().trim().min(7, 'Please enter a valid contact number').max(20),
+  message: z.string().trim().max(1000).optional(),
+});
