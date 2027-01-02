@@ -22,7 +22,7 @@ export const updateWebsiteSettingsSchema = z.object({
   gaMeasurementId: z.string().trim().max(50).nullable().optional(),
   gscVerificationTag: z.string().trim().max(100).nullable().optional(),
   smtpUser: z.string().trim().email().nullable().optional().or(z.literal('')),
-  smtpAppPassword: z.string().trim().max(100).nullable().optional().or(z.literal('')),
+  smtpAppPassword: z.string().trim().max(500).nullable().optional().or(z.literal('')),
 });
 
 export const updateBannersSchema = z.object({
@@ -32,5 +32,5 @@ export const updateBannersSchema = z.object({
 
 export const updateEmailSettingsSchema = z.object({
   smtpUser: z.string().trim().email().nullable().optional().or(z.literal('')),
-  smtpAppPassword: z.string().trim().max(100).nullable().optional().or(z.literal('')),
+  smtpAppPassword: z.string().trim().max(500).nullable().optional().or(z.literal('')),
 });

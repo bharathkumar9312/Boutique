@@ -93,15 +93,15 @@ export default function AdminEmailSettingsPage() {
 
         <div>
           <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-charcoal">
-            Gmail App Password
+            Google Apps Script Web App URL (or Gmail App Password)
           </label>
           <div className="relative">
             <input
               type={showPassword ? 'text' : 'password'}
               placeholder={
                 isConfigured
-                  ? 'Saved (leave blank to keep existing App Password)'
-                  : '16-character Gmail App Password'
+                  ? 'Saved (leave blank to keep existing URL / password)'
+                  : 'https://script.google.com/macros/s/.../exec'
               }
               value={smtpAppPassword}
               onChange={(e) => setSmtpAppPassword(e.target.value)}
@@ -110,14 +110,14 @@ export default function AdminEmailSettingsPage() {
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
-              aria-label={showPassword ? 'Hide app password' : 'Show app password'}
+              aria-label={showPassword ? 'Hide credential' : 'Show credential'}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-stone hover:text-espresso"
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
           <p className="mt-1.5 text-xs text-stone">
-            In Google Account → Security → 2-Step Verification → App Passwords, generate a 16-character password and paste it here.
+            Paste your Google Apps Script Web App URL (recommended for Render) or a 16-character Gmail App Password.
           </p>
         </div>
 

@@ -15,6 +15,57 @@ function createGmailTransporter(smtpUser: string, smtpAppPassword: string) {
   });
 }
 
+async function deliverEmail(params: {
+  smtpUser: string;
+  smtpAppPassword: string;
+  toEmail: string;
+  brandName: string;
+  subject: string;
+  html: string;
+}) {
+  const credential = params.smtpAppPassword.trim();
+  if (credential.startsWith('https://script.google.com/')) {
+    const res = await fetch(credential, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        to: params.toEmail,
+        subject: params.subject,
+        html: params.html,
+        brandName: params.brandName,
+      }),
+      redirect: 'follow',
+      signal: AbortSignal.timeout(15000),
+    });
+
+    if (!res.ok) {
+      throw new Error(`Google Apps Script returned HTTP ${res.status}`);
+    }
+
+    const text = await res.text();
+    try {
+      const json = JSON.parse(text) as { ok?: boolean; error?: string };
+      if (json.ok === false) {
+        throw new Error(json.error || 'Google Apps Script failed to send email');
+      }
+    } catch (err) {
+      if (err instanceof SyntaxError) {
+        return;
+      }
+      throw err;
+    }
+    return;
+  }
+
+  const transporter = createGmailTransporter(params.smtpUser, credential);
+  await transporter.sendMail({
+    from: `"${params.brandName}" <${params.smtpUser.trim()}>`,
+    to: params.toEmail,
+    subject: params.subject,
+    html: params.html,
+  });
+}
+
 function formatInr(amount: number | string): string {
   const num = typeof amount === 'string' ? parseFloat(amount) : amount;
   if (Number.isNaN(num)) return '₹0';
@@ -33,14 +84,15 @@ export async function sendPasswordResetEmail(params: {
   logoUrl?: string | null;
   resetUrl: string;
 }) {
-  const transporter = createGmailTransporter(params.smtpUser, params.smtpAppPassword);
   const logoBlock = params.logoUrl
     ? `<img src="${params.logoUrl}" alt="${params.brandName}" style="width: 56px; height: 56px; border-radius: 50%; object-fit: cover; margin-bottom: 10px;" />`
     : '';
 
-  await transporter.sendMail({
-    from: `"${params.brandName}" <${params.smtpUser}>`,
-    to: params.toEmail,
+  await deliverEmail({
+    smtpUser: params.smtpUser,
+    smtpAppPassword: params.smtpAppPassword,
+    toEmail: params.toEmail,
+    brandName: params.brandName,
     subject: `Reset your ${params.brandName} password`,
     html: `
       <div style="font-family: Georgia, serif; max-width: 540px; margin: 0 auto; padding: 28px; border: 1px solid #E7E0D6; background: #FAF8F5; color: #1C1917;">
@@ -76,11 +128,12 @@ export async function sendTestEmail(params: {
   toEmail: string;
   brandName: string;
 }) {
-  const transporter = createGmailTransporter(params.smtpUser, params.smtpAppPassword);
-  await transporter.sendMail({
-    from: `"${params.brandName}" <${params.smtpUser}>`,
-    to: params.toEmail,
-    subject: `${params.brandName} — SMTP Email Test Successful`,
+  await deliverEmail({
+    smtpUser: params.smtpUser,
+    smtpAppPassword: params.smtpAppPassword,
+    toEmail: params.toEmail,
+    brandName: params.brandName,
+    subject: `${params.brandName} — Email Test Successful`,
     html: `
       <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; border: 1px solid #E7E0D6; background: #FAF8F5; color: #1C1917;">
         <h2 style="font-family: Georgia, serif; margin-top: 0;">Email Setup Verified!</h2>
@@ -115,7 +168,6 @@ export async function sendOrderConfirmationEmail(params: {
     lineTotal: number | string;
   }>;
 }) {
-  const transporter = createGmailTransporter(params.smtpUser, params.smtpAppPassword);
   const trackUrl = `${params.appUrl.replace(/\/$/, '')}/track-order?code=${encodeURIComponent(params.trackingCode)}`;
   const siteUrl = params.appUrl.replace(/\/$/, '');
   const deliveryNum = Number(params.deliveryCharge);
@@ -146,9 +198,11 @@ export async function sendOrderConfirmationEmail(params: {
     ? `<img src="${params.logoUrl}" alt="${params.brandName}" style="width: 64px; height: 64px; border-radius: 50%; object-fit: cover; margin-bottom: 10px;" />`
     : '';
 
-  await transporter.sendMail({
-    from: `"${params.brandName}" <${params.smtpUser}>`,
-    to: params.toEmail,
+  await deliverEmail({
+    smtpUser: params.smtpUser,
+    smtpAppPassword: params.smtpAppPassword,
+    toEmail: params.toEmail,
+    brandName: params.brandName,
     subject: `Order Confirmed (${params.orderNumber}) — Thank you for shopping with ${params.brandName}!`,
     html: `
       <div style="font-family: Georgia, serif; max-width: 600px; margin: 0 auto; padding: 28px; border: 1px solid #E7E0D6; background: #FAF8F5; color: #1C1917;">
