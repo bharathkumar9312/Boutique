@@ -5,7 +5,7 @@ import { safeServerFetch } from '@/lib/api';
 import { buildWhatsAppUrl } from '@/lib/format';
 import { ProductCard } from '@/components/storefront/ProductCard';
 import { SectionHeading } from '@/components/ui/SectionHeading';
-import type { Category, Collection, Product, WebsiteSettings } from '@/types';
+import type { Category, Product, WebsiteSettings } from '@/types';
 
 const CATEGORY_FALLBACK_IMAGES: Record<string, string> = {
   sarees: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=800&q=80',
@@ -15,11 +15,10 @@ const CATEGORY_FALLBACK_IMAGES: Record<string, string> = {
 };
 
 export default async function HomePage() {
-  const [settingsRes, categoriesRes, collectionsRes, newArrivalsRes, featuredRes, trendingRes] =
+  const [settingsRes, categoriesRes, newArrivalsRes, featuredRes, trendingRes] =
     await Promise.all([
       safeServerFetch<{ data: WebsiteSettings }>('/settings'),
       safeServerFetch<{ data: Category[] }>('/categories'),
-      safeServerFetch<{ data: Collection[] }>('/collections'),
       safeServerFetch<{ data: Product[] }>('/products?limit=4&sort=newest'),
       safeServerFetch<{ data: Product[] }>('/products?limit=4&featured=true'),
       safeServerFetch<{ data: Product[] }>('/products/trending?limit=4'),
@@ -27,7 +26,6 @@ export default async function HomePage() {
 
   const settings = settingsRes?.data;
   const categories = categoriesRes?.data ?? [];
-  const collections = collectionsRes?.data ?? [];
   const newArrivals = newArrivalsRes?.data ?? [];
   const featuredProducts = featuredRes?.data ?? [];
   const trendingProducts = trendingRes?.data ?? [];
@@ -193,44 +191,6 @@ export default async function HomePage() {
           </p>
         )}
       </section>
-
-      {/* New Collections */}
-      {collections.length > 0 && (
-        <section className="border-y border-sand bg-alabaster py-8 sm:py-12">
-          <div className="container-boutique">
-            <SectionHeading
-              eyebrow="Editorial"
-              title="New"
-              accent="Collections"
-              subtitle="Seasonal edits crafted for effortless grace"
-              actionHref="/collections"
-              actionLabel="All Collections"
-            />
-            <div className="mt-8 grid gap-6 md:grid-cols-3">
-              {collections.slice(0, 3).map((col) => (
-                <Link
-                  key={col.id}
-                  href={`/collections/${col.slug}`}
-                  className="group rounded-xl border border-sand bg-white p-8 transition-all hover:border-espresso hover:shadow-md"
-                >
-                  <p className="text-[11px] uppercase tracking-[0.2em] text-gold-dark">
-                    Collection
-                  </p>
-                  <h3 className="mt-2 font-serif text-2xl font-medium text-espresso group-hover:text-gold-dark">
-                    {col.name}
-                  </h3>
-                  {col.description && (
-                    <p className="mt-2 line-clamp-2 text-sm text-stone">{col.description}</p>
-                  )}
-                  <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-espresso">
-                    Explore <ArrowRight className="h-3.5 w-3.5" />
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
 
       {/* Trending Products (Only rendered when >= 10 sold units exist) */}
       {trendingProducts.length > 0 && (
