@@ -2,13 +2,22 @@ import type { MetadataRoute } from 'next';
 import { safeServerFetch } from '@/lib/api';
 import type { Category, Collection, Product } from '@/types';
 
+export const dynamic = 'force-dynamic';
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+  const siteUrl = (
+    process.env.NEXT_PUBLIC_SITE_URL || 'https://boutique-puce-three.vercel.app'
+  ).replace(/\/$/, '');
 
   const staticRoutes: MetadataRoute.Sitemap = [
     '',
     '/shop',
+    '/new-arrivals',
+    '/categories',
     '/collections',
+    '/gallery',
+    '/blog',
+    '/faq',
     '/about',
     '/contact',
     '/policies/privacy-policy',
