@@ -205,65 +205,94 @@ export async function sendOrderConfirmationEmail(params: {
     brandName: params.brandName,
     subject: `Order Confirmed (${params.orderNumber}) — Thank you for shopping with ${params.brandName}!`,
     html: `
-      <div style="font-family: Georgia, serif; max-width: 600px; margin: 0 auto; padding: 28px; border: 1px solid #E7E0D6; background: #FAF8F5; color: #1C1917;">
+      <div style="font-family: Georgia, serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #E7E0D6; background: #FAF8F5; color: #1C1917;">
         <div style="text-align: center; border-bottom: 1px solid #E7E0D6; padding-bottom: 18px;">
           ${logoBlock}
           <h1 style="margin: 0; font-size: 24px; font-weight: 500; color: #1C1917;">${params.brandName}</h1>
-          <p style="margin: 6px 0 0; font-family: sans-serif; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #9A7B4F;">
-            Thank You For Shopping With Us
+          <p style="margin: 6px 0 0; font-family: sans-serif; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #9A7B4F;">
+            Order Confirmation &amp; Bill
           </p>
         </div>
 
-        <div style="padding: 20px 0 12px; font-family: sans-serif; font-size: 14px; line-height: 1.6; color: #292524;">
-          <p style="margin: 0 0 10px;">Hi <strong>${params.customerName}</strong>,</p>
+        <div style="padding: 18px 0 12px; font-family: sans-serif; font-size: 14px; line-height: 1.6; color: #292524;">
+          <p style="margin: 0 0 8px;">Hi <strong>${params.customerName}</strong>,</p>
           <p style="margin: 0;">
             We have received your order! Here is your order summary &amp; bill:
           </p>
         </div>
 
-        <div style="background: #FFFFFF; border: 1px solid #E7E0D6; border-radius: 8px; padding: 14px 16px; margin-bottom: 18px; font-family: sans-serif; font-size: 13px;">
-          <p style="margin: 0 0 6px;"><strong>Order ID:</strong> ${params.orderNumber}</p>
-          <p style="margin: 0;"><strong>Tracking ID:</strong> ${params.trackingCode}</p>
-        </div>
+        <table role="presentation" style="width: 100%; border-collapse: collapse; background: #FFFFFF; border: 1px solid #E7E0D6; margin-bottom: 16px; font-family: sans-serif; font-size: 13px;">
+          <tr>
+            <td style="padding: 12px 14px; color: #292524;">
+              <div style="margin-bottom: 6px;"><strong>Order ID:</strong> ${params.orderNumber}</div>
+              <div><strong>Tracking ID:</strong> ${params.trackingCode}</div>
+            </td>
+          </tr>
+        </table>
 
         <table style="width: 100%; border-collapse: collapse; background: #FFFFFF; border: 1px solid #E7E0D6;">
           <thead>
             <tr style="background: #F3EFE9; font-family: sans-serif; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #78716C;">
-              <th style="padding: 10px 8px; text-align: left;">Product</th>
+              <th style="padding: 10px 10px; text-align: left;">Product</th>
               <th style="padding: 10px 8px; text-align: center;">Qty</th>
               <th style="padding: 10px 8px; text-align: right;">Price</th>
-              <th style="padding: 10px 8px; text-align: right;">Total</th>
+              <th style="padding: 10px 10px; text-align: right;">Total</th>
             </tr>
           </thead>
           <tbody>
             ${itemsRows}
           </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="3" style="padding: 10px 10px 4px; font-family: sans-serif; font-size: 13px; color: #78716C;">
+                Subtotal
+              </td>
+              <td style="padding: 10px 10px 4px; font-family: sans-serif; font-size: 13px; text-align: right; font-weight: 600; color: #1C1917;">
+                ${formatInr(params.subtotal)}
+              </td>
+            </tr>
+            <tr>
+              <td colspan="3" style="padding: 4px 10px 10px; font-family: sans-serif; font-size: 13px; color: #78716C; border-bottom: 1px solid #E7E0D6;">
+                Delivery Charge
+              </td>
+              <td style="padding: 4px 10px 10px; font-family: sans-serif; font-size: 13px; text-align: right; font-weight: 600; color: #1C1917; border-bottom: 1px solid #E7E0D6;">
+                ${deliveryNum === 0 ? 'Free' : formatInr(deliveryNum)}
+              </td>
+            </tr>
+            <tr>
+              <td colspan="3" style="padding: 12px 10px; font-family: sans-serif; font-size: 15px; font-weight: 700; color: #1C1917;">
+                Final Payable
+              </td>
+              <td style="padding: 12px 10px; font-family: sans-serif; font-size: 15px; text-align: right; font-weight: 700; color: #1C1917;">
+                ${formatInr(params.totalAmount)}
+              </td>
+            </tr>
+          </tfoot>
         </table>
 
-        <div style="background: #FFFFFF; border: 1px solid #E7E0D6; border-top: none; padding: 14px 16px; font-family: sans-serif; font-size: 13px;">
-          <div style="display: flex; justify-content: space-between; margin-bottom: 6px; color: #78716C;">
-            <span>Subtotal:&nbsp;</span>
-            <strong style="color: #1C1917;">${formatInr(params.subtotal)}</strong>
-          </div>
-          <div style="display: flex; justify-content: space-between; margin-bottom: 8px; color: #78716C;">
-            <span>Delivery Charge:&nbsp;</span>
-            <strong style="color: #1C1917;">${deliveryNum === 0 ? 'Free' : formatInr(deliveryNum)}</strong>
-          </div>
-          <div style="display: flex; justify-content: space-between; border-top: 1px solid #E7E0D6; padding-top: 8px; font-size: 15px; color: #1C1917;">
-            <strong>Final Payable:&nbsp;</strong>
-            <strong>${formatInr(params.totalAmount)}</strong>
-          </div>
-        </div>
-
-        <div style="text-align: center; margin: 24px 0 12px;">
-          <a href="${trackUrl}" style="display: inline-block; background: #1C1917; color: #FAF8F5; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-family: sans-serif; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase;">
+        <div style="text-align: center; margin: 24px 0 14px;">
+          <a href="${trackUrl}" style="display: inline-block; background: #1C1917; color: #FAF8F5; text-decoration: none; padding: 12px 22px; border-radius: 8px; font-family: sans-serif; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; margin: 4px;">
             Track Your Order
+          </a>
+          <a href="${siteUrl}" style="display: inline-block; background: #9A7B4F; color: #FAF8F5; text-decoration: none; padding: 12px 22px; border-radius: 8px; font-family: sans-serif; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; margin: 4px;">
+            Check New Collection
           </a>
         </div>
 
-        <p style="text-align: center; font-family: sans-serif; font-size: 12px; color: #78716C; margin-top: 16px;">
-          Visit our store: <a href="${siteUrl}" style="color: #9A7B4F;">${siteUrl}</a>
-        </p>
+        <div style="text-align: center; font-family: sans-serif; font-size: 12px; color: #78716C; margin-top: 12px; line-height: 1.8;">
+          <p style="margin: 0;">
+            Track Order: <a href="${trackUrl}" style="color: #9A7B4F; word-break: break-all;">${trackUrl}</a>
+          </p>
+          <p style="margin: 4px 0 0;">
+            Explore New Collection &amp; Home Page: <a href="${siteUrl}" style="color: #9A7B4F;">${siteUrl}</a>
+          </p>
+        </div>
+
+        <div style="text-align: center; border-top: 1px solid #E7E0D6; margin-top: 22px; padding-top: 16px;">
+          <p style="margin: 0; font-family: Georgia, serif; font-size: 16px; color: #1C1917;">
+            Thank you for shopping with ${params.brandName}!
+          </p>
+        </div>
       </div>
     `,
   });

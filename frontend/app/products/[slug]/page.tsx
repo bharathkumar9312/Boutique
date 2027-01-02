@@ -23,9 +23,12 @@ export async function generateMetadata({
     description: product.seoDescription || product.description.slice(0, 155),
     alternates: { canonical: `/products/${product.slug}` },
     openGraph: {
+      url: `/products/${product.slug}`,
       title: product.seoTitle || product.name,
       description: product.seoDescription || product.description.slice(0, 155),
-      images: primary ? [{ url: primary.url, alt: primary.altText || product.name }] : [],
+      images: primary
+        ? [{ url: primary.url, alt: primary.altText || product.name }]
+        : [{ url: '/og-banner.jpg', alt: product.name }],
     },
   };
 }

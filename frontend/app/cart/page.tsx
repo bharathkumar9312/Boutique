@@ -182,9 +182,23 @@ export default function CartPage() {
                       </div>
                     </div>
 
-                    <p className="text-sm font-semibold text-espresso">
-                      {formatPrice(item.lineSubtotal)}
-                    </p>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <p className="text-sm font-semibold text-espresso">
+                        {formatPrice(item.lineSubtotal)}
+                      </p>
+                      {item.availableStock > 0 ? (
+                        <Link
+                          href={`/checkout?mode=buy_now&slug=${encodeURIComponent(item.slug)}&productId=${encodeURIComponent(item.productId)}&variantId=${encodeURIComponent(item.variantId)}&quantity=${item.quantity}`}
+                          className={buttonClassName({ variant: 'primary', size: 'sm' })}
+                        >
+                          Buy Now
+                        </Link>
+                      ) : (
+                        <span className="text-xs font-medium uppercase tracking-wider text-red-600">
+                          Out of Stock
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>

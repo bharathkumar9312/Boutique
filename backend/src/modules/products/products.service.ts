@@ -5,11 +5,19 @@ import { formatProductCode, slugify } from '@/utils/codes';
 import { buildPaginationMeta, parsePagination } from '@/utils/pagination';
 import { TRENDING_MIN_SOLD_UNITS } from '@boutique/shared';
 
-async function generateNextProductCode(tx: Prisma.TransactionClient): Promise<string> {
-  const count = await tx.product.count();
+async function generateNextProductCode(
+  tx: Prisma.TransactionClient,
+  categoryId: string
+): Promise<string> {
+  const category = await tx.category.findUnique({
+    where: { id: categoryId },
+    select: { name: true },
+  });
+  const categoryName = category?.name || 'PR';
+  const count = await tx.product.count({ where: { categoryId } });
   let seq = count + 1;
   while (true) {
-    const candidate = formatProductCode(seq);
+    const candidate = formatProductCode(categoryName, seq);
     const exists = await tx.product.findUnique({ where: { sku: candidate }, select: { id: true } });
     if (!exists) return candidate;
     seq += 1;
@@ -255,8 +263,9 @@ export async function createProduct(
 ) {
   const baseSlug = data.slug ? slugify(data.slug) : slugify(data.name);
 
-  return prisma.$transaction(async (tx) => {
-    const sku = data.sku?.trim() || (await generateNextProductCode(tx));
+  return prisma.$transaction(
+    async (tx) => {
+      const sku = data.sku?.trim() || (await generateNextProductCode(tx, data.categoryId));
     const existingSlug = await tx.product.findUnique({ where: { slug: baseSlug }, select: { id: true } });
     const slug = existingSlug ? `${baseSlug}-${sku.toLowerCase()}` : baseSlug;
 

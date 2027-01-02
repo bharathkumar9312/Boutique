@@ -440,7 +440,7 @@ export default function AddProductPage() {
         </div>
 
         <Button type="submit" size="lg" isLoading={busy}>
-          Create Product (Auto-generates BQ-XXXX SKU)
+          Create Product (Auto-generates Unique Code)
         </Button>
       </form>
     </div>

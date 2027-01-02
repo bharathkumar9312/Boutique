@@ -10,8 +10,11 @@ export function generateTrackingCode(year = new Date().getFullYear()): string {
   return `BQ-${year}-${suffix}`;
 }
 
-export function formatProductCode(sequenceNumber: number): string {
-  return `BQ-${1000 + sequenceNumber}`;
+export function formatProductCode(categoryName: string, sequenceNumber: number): string {
+  const letters = categoryName.replace(/[^a-zA-Z]/g, '').toUpperCase();
+  const prefix = (letters + 'XX').slice(0, 2);
+  const num = String(1000 + sequenceNumber).slice(-4);
+  return `${prefix}${num}`;
 }
 
 export function slugify(input: string): string {
