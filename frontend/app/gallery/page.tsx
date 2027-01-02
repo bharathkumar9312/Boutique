@@ -5,6 +5,8 @@ import { safeServerFetch } from '@/lib/api';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import type { Product } from '@/types';
 
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = {
   title: 'Gallery',
   description: 'Explore our curated boutique lookbook and handcrafted fashion gallery.',
