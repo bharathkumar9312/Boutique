@@ -35,7 +35,7 @@ async function deliverEmail(params: {
         brandName: params.brandName,
       }),
       redirect: 'follow',
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(25000),
     });
 
     if (!res.ok) {

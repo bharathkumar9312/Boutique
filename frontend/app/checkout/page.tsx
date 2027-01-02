@@ -383,8 +383,8 @@ function CheckoutContent() {
   };
 
   return (
-    <div className="container-boutique py-12">
-      <h1 className="border-b border-sand pb-5 font-serif text-4xl font-medium text-espresso">
+    <div className="container-boutique overflow-x-hidden py-8 sm:py-12">
+      <h1 className="border-b border-sand pb-5 font-serif text-3xl font-medium text-espresso sm:text-4xl">
         Checkout
       </h1>
 
@@ -417,11 +417,11 @@ function CheckoutContent() {
         </div>
       )}
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-3">
-        <div className="lg:col-span-2">
+      <div className="mt-8 grid gap-8 lg:grid-cols-3 lg:gap-10">
+        <div className="min-w-0 lg:col-span-2">
           {/* Step 1 */}
           {step === 1 && (
-            <div className="border border-sand bg-white p-6 space-y-4">
+            <div className="space-y-4 border border-sand bg-white p-4 sm:p-6">
               <h2 className="font-serif text-2xl text-espresso">Customer Information</h2>
               <Input
                 label="Full Name"
@@ -468,8 +468,8 @@ function CheckoutContent() {
 
           {/* Step 2 */}
           {step === 2 && (
-            <div className="border border-sand bg-white p-6 space-y-5">
-              <div className="flex items-center justify-between">
+            <div className="space-y-5 border border-sand bg-white p-4 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-serif text-2xl text-espresso">Delivery Address</h2>
                 <button
                   type="button"
@@ -499,7 +499,7 @@ function CheckoutContent() {
                           onChange={() => setSelectedAddressId(addr.id)}
                           className="mt-1 accent-espresso"
                         />
-                        <div className="text-sm">
+                        <div className="min-w-0 text-sm break-words">
                           <p className="font-medium text-espresso">
                             {addr.recipientName} {addr.label ? `(${addr.label})` : ''}
                           </p>
@@ -512,7 +512,7 @@ function CheckoutContent() {
                       </div>
                     </label>
                   ))}
-                  <div className="flex gap-3 pt-2">
+                  <div className="flex flex-wrap gap-3 pt-2">
                     <Button variant="outline" onClick={() => setStep(1)}>
                       Back
                     </Button>
@@ -709,7 +709,7 @@ function CheckoutContent() {
         </div>
 
         {/* Summary Sidebar */}
-        <aside className="h-fit border border-sand bg-white p-6">
+        <aside className="min-w-0 h-fit border border-sand bg-white p-4 sm:p-6">
           <h2 className="font-serif text-2xl text-espresso">Order Totals</h2>
           <div className="mt-4 divide-y divide-sand border-b border-sand pb-3 text-xs">
             {items.map((item) => (

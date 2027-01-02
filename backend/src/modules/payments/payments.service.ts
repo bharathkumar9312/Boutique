@@ -435,51 +435,66 @@ async function finalizePaidOrderInTransaction(params: {
   return order;
 }
 
-async function dispatchOrderConfirmationEmail(order: {
-  orderNumber: string;
-  trackingCode: string;
-  customerName: string;
-  customerEmail: string;
-  subtotal: unknown;
-  deliveryCharge: unknown;
-  totalAmount: unknown;
-  items: Array<{
-    productName: string;
-    size: string;
-    color: string;
-    quantity: number;
-    unitPrice: unknown;
-    lineTotal: unknown;
-  }>;
-}) {
+async function dispatchOrderConfirmationEmail(
+  order: {
+    orderNumber: string;
+    trackingCode: string;
+    customerName: string;
+    customerEmail: string;
+    subtotal: unknown;
+    deliveryCharge: unknown;
+    totalAmount: unknown;
+    items: Array<{
+      productName: string;
+      size: string;
+      color: string;
+      quantity: number;
+      unitPrice: unknown;
+      lineTotal: unknown;
+    }>;
+  },
+  userId?: string
+) {
   try {
     const settings = await getWebsiteSettingsRaw();
     const smtpUser = settings.smtpUser || env.SMTP_USER;
     const smtpAppPassword = settings.smtpAppPassword || env.SMTP_APP_PASSWORD;
     if (!smtpUser || !smtpAppPassword) return;
 
-    await sendOrderConfirmationEmail({
-      smtpUser,
-      smtpAppPassword,
-      toEmail: order.customerEmail,
-      customerName: order.customerName,
-      brandName: settings.brandName,
-      logoUrl: settings.logoUrl,
-      appUrl: env.APP_URL,
-      orderNumber: order.orderNumber,
-      trackingCode: order.trackingCode,
-      subtotal: Number(order.subtotal),
-      deliveryCharge: Number(order.deliveryCharge),
-      totalAmount: Number(order.totalAmount),
-      items: order.items.map((item) => ({
-        productName: item.productName,
-        size: item.size,
-        color: item.color,
-        quantity: item.quantity,
-        unitPrice: Number(item.unitPrice),
-        lineTotal: Number(item.lineTotal),
-      })),
-    });
+    const recipients = new Set<string>();
+    if (order.customerEmail) recipients.add(order.customerEmail.trim());
+    if (userId) {
+      const accountUser = await prisma.user.findUnique({
+        where: { id: userId },
+        select: { email: true },
+      });
+      if (accountUser?.email) recipients.add(accountUser.email.trim());
+    }
+
+    for (const toEmail of recipients) {
+      await sendOrderConfirmationEmail({
+        smtpUser,
+        smtpAppPassword,
+        toEmail,
+        customerName: order.customerName,
+        brandName: settings.brandName,
+        logoUrl: settings.logoUrl,
+        appUrl: env.APP_URL,
+        orderNumber: order.orderNumber,
+        trackingCode: order.trackingCode,
+        subtotal: Number(order.subtotal),
+        deliveryCharge: Number(order.deliveryCharge),
+        totalAmount: Number(order.totalAmount),
+        items: order.items.map((item) => ({
+          productName: item.productName,
+          size: item.size,
+          color: item.color,
+          quantity: item.quantity,
+          unitPrice: Number(item.unitPrice),
+          lineTotal: Number(item.lineTotal),
+        })),
+      });
+    }
   } catch (err) {
     console.error('Failed to send order confirmation email:', err);
   }
@@ -540,7 +555,7 @@ export async function completeDemoPayment(
     { maxWait: 10000, timeout: 20000 }
   );
 
-  void dispatchOrderConfirmationEmail(order);
+  await dispatchOrderConfirmationEmail(order, userId);
 
   return { status: 'DEMO_SUCCESS' as const, order };
 }
@@ -616,7 +631,7 @@ export async function verifyAndCompleteRazorpayPayment(
     { maxWait: 10000, timeout: 20000 }
   );
 
-  void dispatchOrderConfirmationEmail(order);
+  await dispatchOrderConfirmationEmail(order, userId);
 
   return { status: 'PAID' as const, order };
 }
