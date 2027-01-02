@@ -453,6 +453,7 @@ model WebsiteSetting {
   heroSubtitle       String   @default("Handloom sarees and contemporary silhouettes crafted for effortless grace.")
   heroImageUrl        String?
   aboutBannerImageUrl String?
+  ogImageUrl          String?
   promoBannerText     String   @default("Complimentary shipping on orders above ₹1,999")
   defaultSeoTitle    String   @default("Your Shop Name | Handcrafted Sarees, Kurtis & Luxury Fashion")
   defaultSeoDesc     String   @default("Discover timeless handcrafted sarees, designer kurtis, dresses, and curated boutique collections.")

@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const description =
     settings?.defaultSeoDesc ||
     'Discover timeless handcrafted sarees, designer kurtis, dresses, and curated boutique collections.';
-  const ogImage = '/og-banner.jpg';
+  const ogImage = settings?.ogImageUrl || '/og-banner.jpg';
 
   return {
     metadataBase: new URL(siteUrl),

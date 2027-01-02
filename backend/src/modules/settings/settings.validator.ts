@@ -16,6 +16,7 @@ export const updateWebsiteSettingsSchema = z.object({
   heroSubtitle: z.string().trim().max(300).optional(),
   heroImageUrl: z.string().url().nullable().optional().or(z.literal('')),
   aboutBannerImageUrl: z.string().url().nullable().optional().or(z.literal('')),
+  ogImageUrl: z.string().url().nullable().optional().or(z.literal('')),
   promoBannerText: z.string().trim().max(200).optional(),
   defaultSeoTitle: z.string().trim().max(120).optional(),
   defaultSeoDesc: z.string().trim().max(320).optional(),
@@ -28,6 +29,7 @@ export const updateWebsiteSettingsSchema = z.object({
 export const updateBannersSchema = z.object({
   heroImageUrl: z.string().url().nullable().optional().or(z.literal('')),
   aboutBannerImageUrl: z.string().url().nullable().optional().or(z.literal('')),
+  ogImageUrl: z.string().url().nullable().optional().or(z.literal('')),
 });
 
 export const updateEmailSettingsSchema = z.object({

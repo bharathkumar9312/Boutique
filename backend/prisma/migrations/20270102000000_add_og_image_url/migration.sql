@@ -1,0 +1,1 @@
+ALTER TABLE "WebsiteSetting" ADD COLUMN IF NOT EXISTS "ogImageUrl" TEXT;

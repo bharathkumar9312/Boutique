@@ -85,6 +85,7 @@ export interface WebsiteSettings {
   heroSubtitle: string;
   heroImageUrl?: string | null;
   aboutBannerImageUrl?: string | null;
+  ogImageUrl?: string | null;
   promoBannerText: string;
   defaultSeoTitle: string;
   defaultSeoDesc: string;

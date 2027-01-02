@@ -14,21 +14,27 @@ export default function AdminBannersPage() {
 
   const [heroImageUrl, setHeroImageUrl] = useState('');
   const [aboutBannerImageUrl, setAboutBannerImageUrl] = useState('');
-  const [uploadingField, setUploadingField] = useState<'hero' | 'about' | null>(null);
+  const [ogImageUrl, setOgImageUrl] = useState('');
+  const [uploadingField, setUploadingField] = useState<'hero' | 'about' | 'og' | null>(null);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     apiFetch<{
-      data: { heroImageUrl?: string | null; aboutBannerImageUrl?: string | null };
+      data: {
+        heroImageUrl?: string | null;
+        aboutBannerImageUrl?: string | null;
+        ogImageUrl?: string | null;
+      };
     }>('/settings')
       .then((res) => {
         setHeroImageUrl(res.data?.heroImageUrl || '');
         setAboutBannerImageUrl(res.data?.aboutBannerImageUrl || '');
+        setOgImageUrl(res.data?.ogImageUrl || '');
       })
       .catch(() => {});
   }, []);
 
-  const handleUpload = async (field: 'hero' | 'about', file: File) => {
+  const handleUpload = async (field: 'hero' | 'about' | 'og', file: File) => {
     setUploadingField(field);
     try {
       const sigRes = await apiFetch<{
@@ -60,8 +66,10 @@ export default function AdminBannersPage() {
       }
       if (field === 'hero') {
         setHeroImageUrl(uploaded.secure_url);
-      } else {
+      } else if (field === 'about') {
         setAboutBannerImageUrl(uploaded.secure_url);
+      } else {
+        setOgImageUrl(uploaded.secure_url);
       }
       showSuccess('Banner image uploaded — click Save Banners to apply');
     } catch (err) {
@@ -81,6 +89,7 @@ export default function AdminBannersPage() {
         body: JSON.stringify({
           heroImageUrl: heroImageUrl.trim() || '',
           aboutBannerImageUrl: aboutBannerImageUrl.trim() || '',
+          ogImageUrl: ogImageUrl.trim() || '',
         }),
       });
       showSuccess('Banners updated successfully');
@@ -217,6 +226,65 @@ export default function AdminBannersPage() {
                   size="sm"
                   variant="ghost"
                   onClick={() => setAboutBannerImageUrl('')}
+                >
+                  Reset to Default
+                </Button>
+              )}
+            </div>
+          </div>
+
+          {/* Social Share / OG Banner */}
+          <div className="space-y-4 rounded-xl border border-sand bg-white p-6 lg:col-span-2">
+            <div>
+              <h2 className="font-serif text-xl text-espresso">Social Share / OG Banner</h2>
+              <p className="text-xs text-stone">
+                Preview image shown when sharing website links (WhatsApp, Instagram, Facebook). Product links automatically use their own product image.
+              </p>
+            </div>
+
+            {ogImageUrl ? (
+              <div className="overflow-hidden rounded-lg border border-sand bg-alabaster">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={ogImageUrl}
+                  alt="OG Banner Preview"
+                  className="h-48 w-full object-cover"
+                />
+              </div>
+            ) : (
+              <div className="flex h-48 items-center justify-center rounded-lg border border-dashed border-sand bg-alabaster text-xs text-stone">
+                Using default OG Banner (/og-banner.jpg)
+              </div>
+            )}
+
+            <Input
+              label="OG Banner Image URL"
+              value={ogImageUrl}
+              onChange={(e) => setOgImageUrl(e.target.value)}
+              placeholder="https://..."
+            />
+
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-sand px-3.5 py-2 text-xs font-medium text-espresso hover:bg-alabaster">
+                <span>{uploadingField === 'og' ? 'Uploading...' : 'Upload OG Banner'}</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  disabled={uploadingField !== null}
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) handleUpload('og', file);
+                    e.target.value = '';
+                  }}
+                />
+              </label>
+              {ogImageUrl && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setOgImageUrl('')}
                 >
                   Reset to Default
                 </Button>

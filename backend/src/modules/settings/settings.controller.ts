@@ -23,6 +23,9 @@ export async function updateBanners(req: Request, res: Response) {
     ...(req.body.aboutBannerImageUrl !== undefined
       ? { aboutBannerImageUrl: req.body.aboutBannerImageUrl || null }
       : {}),
+    ...(req.body.ogImageUrl !== undefined
+      ? { ogImageUrl: req.body.ogImageUrl || null }
+      : {}),
   };
   const data = await settingsService.updateWebsiteSettings(payload);
   res.json({ success: true, data, message: 'Banners updated successfully' });
