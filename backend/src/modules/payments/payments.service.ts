@@ -62,6 +62,9 @@ export async function initCheckoutPayment(
   requestedProvider?: 'DEMO' | 'RAZORPAY',
   directItem?: DirectBuyItemInput
 ) {
+  if (requestedProvider === 'DEMO' && env.PAYMENT_MODE !== 'DEMO') {
+    throw new AppError('Demo payment mode is disabled', 403);
+  }
   const provider = requestedProvider ?? env.PAYMENT_MODE;
 
   let subtotal = 0;
@@ -149,6 +152,7 @@ export async function initCheckoutPayment(
         amount: totalAmount,
         currency: 'INR',
         razorpayOrderId: rzpOrder.id,
+        rawPayload: { initiatedByUserId: userId },
       },
     });
 
@@ -168,6 +172,7 @@ export async function initCheckoutPayment(
       status: 'PENDING',
       amount: totalAmount,
       currency: 'INR',
+      rawPayload: { initiatedByUserId: userId },
     },
   });
 
@@ -210,6 +215,7 @@ async function finalizePaidOrderInTransaction(params: {
   tx: Prisma.TransactionClient;
   userId: string;
   paymentId: string;
+  expectedAmount: number;
   paymentStatus: 'DEMO_SUCCESS' | 'PAID';
   customerName: string;
   customerEmail: string;
@@ -368,6 +374,13 @@ async function finalizePaidOrderInTransaction(params: {
   const deliveryCharge = calculateDeliveryCharge(subtotal, deliverySettings);
   const totalAmount = Number((subtotal + deliveryCharge).toFixed(2));
 
+  if (Math.abs(totalAmount - params.expectedAmount) > 0.01) {
+    throw new AppError(
+      'Order total changed after payment was initialized. Please restart checkout.',
+      400
+    );
+  }
+
   const orderNumber = generateOrderNumber();
   const trackingCode = generateTrackingCode();
 
@@ -489,6 +502,10 @@ export async function completeDemoPayment(
   if (!payment || payment.provider !== 'DEMO') {
     throw new AppError('Demo payment record not found', 404);
   }
+  const ownerUserId = (payment.rawPayload as { initiatedByUserId?: string } | null)?.initiatedByUserId;
+  if (ownerUserId && ownerUserId !== userId) {
+    throw new AppError('You do not have permission to complete this payment', 403);
+  }
   if (payment.status !== 'PENDING') {
     throw new AppError('This payment has already been processed', 400);
   }
@@ -512,6 +529,7 @@ export async function completeDemoPayment(
         tx,
         userId,
         paymentId: payment.id,
+        expectedAmount: Number(payment.amount),
         paymentStatus: 'DEMO_SUCCESS',
         customerName: input.customerName,
         customerEmail: input.customerEmail,
@@ -545,6 +563,10 @@ export async function verifyAndCompleteRazorpayPayment(
   const payment = await prisma.payment.findUnique({ where: { id: input.paymentId } });
   if (!payment || payment.provider !== 'RAZORPAY') {
     throw new AppError('Razorpay payment record not found', 404);
+  }
+  const ownerUserId = (payment.rawPayload as { initiatedByUserId?: string } | null)?.initiatedByUserId;
+  if (ownerUserId && ownerUserId !== userId) {
+    throw new AppError('You do not have permission to verify this payment', 403);
   }
 
   if (payment.razorpayOrderId && payment.razorpayOrderId !== input.razorpayOrderId) {
@@ -581,6 +603,7 @@ export async function verifyAndCompleteRazorpayPayment(
         tx,
         userId,
         paymentId: payment.id,
+        expectedAmount: Number(payment.amount),
         paymentStatus: 'PAID',
         customerName: input.customerName,
         customerEmail: input.customerEmail,

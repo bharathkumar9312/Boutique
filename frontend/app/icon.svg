@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect width="64" height="64" rx="14" fill="#2A211C" />
+  <rect x="4" y="4" width="56" height="56" rx="11" fill="none" stroke="#C6A46D" stroke-width="1.5" stroke-opacity="0.7" />
+  <text
+    x="32"
+    y="40"
+    text-anchor="middle"
+    font-family="Georgia, 'Times New Roman', serif"
+    font-size="24"
+    font-weight="600"
+    letter-spacing="1"
+    fill="#FBF9F6"
+  >
+    BK
+  </text>
+  <polygon points="32,10 35,14 32,18 29,14" fill="#C6A46D" />
+</svg>

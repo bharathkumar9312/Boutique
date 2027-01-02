@@ -8,13 +8,18 @@ import type { Category, WebsiteSettings } from '@/types';
 export async function generateMetadata(): Promise<Metadata> {
   const settingsRes = await safeServerFetch<{ data: WebsiteSettings }>('/settings');
   const settings = settingsRes?.data;
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+  const siteUrl =
+    process.env.NEXT_PUBLIC_SITE_URL || 'https://boutique-puce-three.vercel.app';
   const title =
     settings?.defaultSeoTitle ||
     'Your Shop Name | Handcrafted Sarees, Kurtis & Luxury Fashion';
   const description =
     settings?.defaultSeoDesc ||
     'Discover timeless handcrafted sarees, designer kurtis, dresses, and curated boutique collections.';
+  const ogImage =
+    settings?.heroImageUrl ||
+    settings?.logoUrl ||
+    'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1200&q=80';
 
   return {
     metadataBase: new URL(siteUrl),
@@ -23,16 +28,31 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s | ${settings?.brandName || 'Your Shop Name'}`,
     },
     description,
+    icons: {
+      icon: settings?.logoUrl || '/icon.svg',
+      shortcut: settings?.logoUrl || '/icon.svg',
+      apple: settings?.logoUrl || '/icon.svg',
+    },
     openGraph: {
       type: 'website',
+      url: siteUrl,
       title,
       description,
       siteName: settings?.brandName || 'Your Shop Name',
+      images: [
+        {
+          url: ogImage,
+          width: 1200,
+          height: 630,
+          alt: title,
+        },
+      ],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
+      images: [ogImage],
     },
     verification: settings?.gscVerificationTag
       ? { google: settings.gscVerificationTag }

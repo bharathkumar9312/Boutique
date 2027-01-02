@@ -46,12 +46,26 @@ export async function testEmail(req: AuthenticatedRequest, res: Response) {
   }
 
   const toEmail = req.user?.email || smtpUser;
-  await sendTestEmail({
-    smtpUser,
-    smtpAppPassword,
-    toEmail,
-    brandName: settings.brandName || 'Your Shop Name',
-  });
+  try {
+    await sendTestEmail({
+      smtpUser,
+      smtpAppPassword,
+      toEmail,
+      brandName: settings.brandName || 'Your Shop Name',
+    });
+  } catch (err: any) {
+    console.error('Test email failed:', err);
+    if (err?.code === 'EAUTH' || err?.responseCode === 535) {
+      throw new AppError(
+        'Gmail rejected the email or App Password (535). Please check your 16-character App Password and save again.',
+        400
+      );
+    }
+    throw new AppError(
+      `Failed to send test email: ${err?.message || 'SMTP connection error'}`,
+      502
+    );
+  }
 
   res.json({ success: true, message: `Test email sent to ${toEmail}` });
 }

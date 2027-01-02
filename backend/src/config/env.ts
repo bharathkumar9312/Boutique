@@ -40,3 +40,12 @@ if (!parsed.success) {
 }
 
 export const env = parsed.data;
+
+if (env.NODE_ENV === 'production') {
+  if (
+    env.JWT_ACCESS_SECRET.startsWith('dev-') ||
+    env.JWT_REFRESH_SECRET.startsWith('dev-')
+  ) {
+    throw new Error('Production requires custom JWT_ACCESS_SECRET and JWT_REFRESH_SECRET');
+  }
+}
